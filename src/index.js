@@ -2,6 +2,7 @@
 import { json, fail, register, login, logout, userFromToken, bearer } from './auth.js';
 import { getSave, putSave } from './save.js';
 import { getMe, putAvatar } from './profile.js';
+import { ranking } from './rank.js';
 
 export { Matchmaker } from './matchmaker.js';
 export { MatchRoom } from './match_room.js';
@@ -34,6 +35,7 @@ async function route(request, env) {
   const { pathname } = new URL(request.url);
   const key = `${request.method} ${pathname}`;
   if (pathname.startsWith('/api/ws/')) return socketRoute(request, env, pathname);
+  if (key === 'GET /api/ranking') return ranking(env);
   if (key === 'POST /api/register') return register(env, (await readBody(request)) ?? {});
   if (key === 'POST /api/login') return login(env, (await readBody(request)) ?? {});
   if (key === 'POST /api/logout') return logout(env, bearer(request));

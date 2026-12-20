@@ -6,6 +6,7 @@ import { createScene } from '../ui/scene.js';
 import { spinCoin } from '../ui/battle.js';
 import { cardIdOf } from '../core/cards.js';
 import { api, getToken, getUser, accountDialog, syncSave } from '../account.js';
+import { rankBadge } from './badge.js';
 
 const data = await loadGameData();
 const view = createView(data);
@@ -39,11 +40,6 @@ function panel(...children) {
 const closePanel = () => { $('#overlay').hidden = true; };
 const button = (label, onclick, action) => el('button', { type: 'button', class: 'btn', 'data-action': action, onclick }, label);
 
-export function rankBadge(info) {
-  const tier = info.tier;
-  return el('div', { class: 'badge' }, el('img', { src: data.assets[tier.asset], alt: '' }), el('b', {}, tier.short));
-}
-
 async function lobby() {
   const me = await api('me');
   const select = el('select', {
@@ -51,7 +47,14 @@ async function lobby() {
       await api('avatar', { method: 'PUT', body: { avatar: e.target.value } }).catch((err) => alertText(err.message));
     },
   }, me.avatars.map((id) => el('option', { value: id, selected: id === me.user.avatar }, avatarName(id))));
-  const extra = el('div', { class: 'rank-box' });
+  const { tier, points, wins, losses, placementLeft } = me.rank;
+  const progress = tier.next ? ((points - tier.floor) / (tier.next - tier.floor)) * 100 : 100;
+  const extra = el('div', { class: 'rank-box' },
+    rankBadge(data, tier),
+    el('p', {}, `${tier.name} · ${points}점 · ${wins}승 ${losses}패`),
+    el('div', { class: 'progress' }, el('div', { style: `width:${progress}%` })),
+    placementLeft > 0 && el('p', { class: 'note' }, `배치 경기 ${placementLeft}판 남음 (점수 변동 2배)`),
+  );
   panel(
     el('h2', {}, '경쟁 모드'),
     el('p', {}, me.user.nickname),
@@ -237,7 +240,7 @@ function join(matchId) {
     if (state.over) {
       const won = state.over.winner === 'you';
       const why = state.over.reason === 'normal' ? '' : state.over.reason === 'disconnect' ? ' (연결 끊김 몰수)' : ' (기권)';
-      const rank = state.rank && el('div', { class: 'rank-box' }, rankBadge(state.rank),
+      const rank = state.rank && el('div', { class: 'rank-box' }, rankBadge(data, state.rank.tier),
         el('p', {}, `${state.rank.tier.name} · ${state.rank.points}점 (${state.rank.delta >= 0 ? '+' : ''}${state.rank.delta})`));
       leave(won ? '매치 승리' : '매치 패배', [
         el('p', {}, `${state.you.roundWins} : ${state.opp.roundWins}${why}`),

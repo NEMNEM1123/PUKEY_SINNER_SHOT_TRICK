@@ -1,5 +1,6 @@
 // 내 정보와 아바타. 스토리에서 이긴 수감자만 아바타로 고를 수 있다 (DESIGN 4.1).
 import { json, fail } from './auth.js';
+import { myRank } from './rank.js';
 
 async function unlockedAvatars(env, user) {
   const row = await env.DB.prepare('SELECT data FROM story_saves WHERE user_id = ?').bind(user.id).first();
@@ -8,7 +9,7 @@ async function unlockedAvatars(env, user) {
 }
 
 export async function getMe(env, user) {
-  return json({ user, avatars: await unlockedAvatars(env, user) });
+  return json({ user, avatars: await unlockedAvatars(env, user), rank: await myRank(env, user) });
 }
 
 export async function putAvatar(env, user, body) {

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>랭킹 - PSST</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/battle.css">
+</head>
+<body>
+  <main class="ranking">
+    <h1>랭킹</h1>
+    <p id="season" class="note">불러오는 중…</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>순위</th><th>등급</th><th>닉네임</th><th>점수</th><th>전적</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p><a href="ranked.html">경쟁 모드로</a> · <a href="index.html">타이틀로</a></p>
+  </main>
+  <script type="module" src="js/ranked/ranking.js"></script>
+</body>
+</html>
