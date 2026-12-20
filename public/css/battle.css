@@ -1,6 +1,6 @@
 .battle-page { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
-#scene { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#scene { position: relative; flex: 1; min-height: 0; overflow: hidden; container-type: size; }
 #scene > img { position: absolute; pointer-events: none; }
 #bg { inset: 0; width: 100%; height: 100%; object-fit: cover; }
 #bg:not([src]), #counter:not([src]) { display: none; }
@@ -27,7 +27,9 @@
 @keyframes sink { to { translate: 0 14%; filter: brightness(0.6); } }
 @keyframes raise { to { translate: 0 -3%; scale: 1.03; } }
 
-#counter { left: 0; bottom: 0; width: 100%; height: 30%; object-fit: cover; object-position: top; }
+/* fg_counter: 위 34% 는 탭 그림이라 잘라내고, 상판 윗선을 화면 80% 높이에 둔다. */
+#counter { left: -1%; top: 80%; width: 102%; transform: translateY(-34%); clip-path: inset(33.8% 0 0 0); }
+#counter-fill { position: absolute; left: 0; right: 0; bottom: 0; top: calc(80% + 7.6cqw); background: linear-gradient(#24100b, #100705); }
 #hands { position: absolute; inset: auto 0 0 0; height: 30%; pointer-events: none; z-index: 4; }
 #hands .hand { position: absolute; bottom: -6px; height: 100%; }
 #hands .hand svg { height: 100%; display: block; }
