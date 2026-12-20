@@ -3,7 +3,7 @@
 @keyframes ripple { to { scale: 4.5; opacity: 0; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.fx-off) :is(.btn, .menu button, .menu-link, .card, .goods, #sound-toggle, #fx-toggle) { transition: scale 0.1s, translate 0.15s, transform 0.15s, box-shadow 0.15s, border-color 0.15s, filter 0.2s; }
+  body:not(.fx-off) :is(.btn, .menu button, .menu-link, .card, .goods, #settings) { transition: scale 0.1s, translate 0.15s, transform 0.15s, box-shadow 0.15s, border-color 0.15s, filter 0.2s; }
   body:not(.fx-off) :is(.btn, .menu button, .menu-link):hover:not(:disabled) { translate: 0 -2px; }
   body:not(.fx-off) :is(.btn, .menu button, .menu-link, .card, .goods, .glass):active:not(:disabled) { scale: 0.93; }
   body:not(.fx-off) .goods:hover:not(:disabled) { translate: 0 -4px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6); }

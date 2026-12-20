@@ -14,7 +14,7 @@ import { syncSave, queueSync } from '../account.js';
 import {
   ENDINGS, addXp, playerSetup, opponentSetup, opponentForCanto, rerollCost, drawRule, roundReward,
   winRound, loseRound, springsLeft, addEnkephalin, MAX_ENKEPHALIN,
-  springMaxFor, xpToNext, MAX_LEVEL,
+  springMaxFor, xpToNext, MAX_LEVEL, newStory,
 } from './progress.js';
 
 const data = await loadGameData();
@@ -127,13 +127,6 @@ async function playRound() {
     },
 
     async afterTurn(info) {
-      const drank = info.drunk.player.reduce((s, g) => s + Math.max(0, g.abv), 0);
-      if (addXp(meta, drank)) {
-        view.log(`레벨 업! Lv.${meta.level} (다음 라운드부터 적용)`);
-        play('levelup');
-        anim.banner(`레벨 업! Lv.${meta.level}`);
-      }
-      save();
       book.drinks += info.drunk.opponent.length;
       if (book.drinks >= data.rules.drinksPerRule && !state.result) {
         book.drinks -= data.rules.drinksPerRule;
@@ -144,18 +137,23 @@ async function playRound() {
   };
 
   const result = await battle(state, cfg, hooks);
-  return { result, book, canto, round, levelBefore };
+  return { result, book, canto, round, levelBefore, endIntox: state.player.intox };
 }
 
-/** 승리 뒤에 보여주는 성장 현황. */
-function showGrowth(levelBefore) {
+/** 승리 뒤에 보여주는 성장 현황. 레벨 업은 여기서만 알린다. */
+function showGrowth(levelBefore, xp) {
   const max = meta.level >= MAX_LEVEL;
   const need = xpToNext(meta.level);
   const row = (label, value) => el('div', { class: 'stat' }, el('span', {}, label), el('b', {}, value));
+  if (meta.level > levelBefore) {
+    play('levelup');
+    anim.banner(`레벨 업! Lv.${meta.level}`);
+  }
   return modal('성장 현황', [
     meta.level > levelBefore
       ? el('p', { class: 'levelup' }, `레벨 업! Lv.${levelBefore} → Lv.${meta.level}`)
       : el('p', { class: 'note' }, '이번 라운드에는 레벨이 오르지 않았다.'),
+    row('획득 경험치', `+${xp} (마지막 취기)`),
     row('현재 레벨', `Lv.${meta.level}${max ? ' (최대)' : ''}`),
     row('경험치', max ? '최대' : `${meta.xp} / ${need}`),
     el('div', { class: 'progress' }, el('div', { style: `width:${max ? 100 : (meta.xp / need) * 100}%` })),
@@ -164,7 +162,7 @@ function showGrowth(levelBefore) {
   ], [{ label: '계속', value: true }], { dim: true });
 }
 
-async function finishRound({ result, book, canto, round, levelBefore }) {
+async function finishRound({ result, book, canto, round, levelBefore, endIntox }) {
   if (result === 'draw') {
     await modal('무승부', '둘 다 쓰러졌다. 같은 라운드를 다시 한다.', [{ label: '계속', value: true, data: 'fight' }]);
     return;
@@ -185,6 +183,8 @@ async function finishRound({ result, book, canto, round, levelBefore }) {
   const overkill = result === 'overkill_win';
   const reward = roundReward(canto, round, { overkill, doubles: book.doubles });
   addEnkephalin(meta, reward);
+  // 경험치는 라운드를 이긴 뒤, 그때 남아 있는 취기만큼.
+  addXp(meta, endIntox);
   const { cantoCleared, ending } = winRound(meta, data, { overkill });
   const added = restock(meta, data.shop, { overkill });
   save();
@@ -197,7 +197,7 @@ async function finishRound({ result, book, canto, round, levelBefore }) {
     el('p', { class: 'note' }, `보유 ${meta.enkephalin}${meta.enkephalin >= MAX_ENKEPHALIN ? ' (최대)' : ''}`),
     el('p', {}, `상점에 새 상품 ${added.length}개`),
   ], [{ label: '계속', value: true }], { dim: true });
-  await showGrowth(levelBefore);
+  await showGrowth(levelBefore, endIntox);
 
   if (cantoCleared) {
     await scene.clear?.();
@@ -215,7 +215,27 @@ async function finishRound({ result, book, canto, round, levelBefore }) {
   }
 }
 
-if (!meta.updatedAt) {
+// 저장이 있으면 이어할지 새로 할지 고른다.
+let starting = !meta.updatedAt;
+while (!starting) {
+  const choice = await modal('스토리 모드', el('p', {}, `저장: 칸토 ${meta.story.canto} · 라운드 ${meta.story.round}/3 · Lv.${meta.level}`), [
+    { label: '이어하기', value: 'continue', data: 'continue' },
+    { label: '새로하기', value: 'new', data: 'new' },
+    { label: '타이틀로', value: 'title' },
+  ], { background: data.assets.bg_title });
+  if (choice === 'continue') break;
+  if (choice === 'title') {
+    location.href = 'index.html';
+    await new Promise(() => {});
+  }
+  starting = await modal('새로하기', [
+    el('p', {}, '칸토 1부터 다시 시작한다. 지금의 칸토 진행은 사라진다.'),
+    el('p', { class: 'note' }, '레벨, 엔케팔린, 상점에서 산 해금은 남는다.'),
+  ], [{ label: '새로 시작', value: true, data: 'confirm-new' }, { label: '취소', value: false }], { background: data.assets.bg_title });
+  if (starting) newStory(meta);
+}
+
+if (starting) {
   await modal('술집 “림보”', [
     el('p', {}, '메피스토펠레스호가 뒷골목의 무허가 술집 “림보” 앞에 멈춘다.'),
     el('p', {}, '황금주의 향을 맡은 수감자들이 하나둘 취해버렸다. 저마다 “술 대결에서 나를 이기면 조각을 넘기겠다”며 잔을 내민다.'),

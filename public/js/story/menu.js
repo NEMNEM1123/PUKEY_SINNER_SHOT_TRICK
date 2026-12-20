@@ -2,6 +2,7 @@
 import { el, modal } from '../ui/dom.js';
 import { play } from '../ui/sfx.js';
 import * as anim from '../ui/anim.js';
+import { openSettings } from '../ui/settings.js';
 import { buy, cursedOffer } from './shop.js';
 import { springsLeft, springMaxFor, handMaxFor, xpToNext, playerSetup, MAX_LEVEL } from './progress.js';
 
@@ -101,6 +102,7 @@ export function createMenu({ data, meta, save, say }) {
         { label: '상태', value: 'status' },
         { label: meta.story.talked ? '한 잔, 한 대화 (완료)' : '한 잔, 한 대화', value: 'talk', disabled: meta.story.talked },
         { label: '대결한다', value: 'fight', data: 'fight' },
+        { label: '설정', value: 'settings', data: 'settings' },
         { label: '타이틀로', value: 'title' },
       ], room());
       if (choice === 'fight') return;
@@ -109,6 +111,7 @@ export function createMenu({ data, meta, save, say }) {
         await new Promise(() => {});
       }
       if (choice === 'shop') await shop();
+      if (choice === 'settings') await openSettings();
       if (choice === 'notes') await notes();
       if (choice === 'status') await status();
       if (choice === 'talk') {

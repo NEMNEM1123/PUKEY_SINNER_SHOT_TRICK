@@ -49,9 +49,7 @@
 .fx-off #vignette, .fx-off #flash { display: none; }
 .fx-off #opp, .fx-off #opp img { animation: none !important; }
 
-#sound-toggle { position: absolute; right: 10px; bottom: 34px; }
-#fx-toggle { position: absolute; right: 10px; bottom: 8px; }
-#fx-toggle, #sound-toggle { z-index: 9; font: inherit; font-size: 0.7rem; color: var(--text); background: rgba(20, 16, 14, 0.8); border: 1px solid var(--panel); padding: 3px 8px; cursor: pointer; }
+.battle-page #settings { position: absolute; right: 10px; bottom: 8px; z-index: 9; font: inherit; font-size: 0.7rem; color: var(--text); background: rgba(20, 16, 14, 0.8); border: 1px solid var(--panel); padding: 3px 8px; cursor: pointer; }
 
 #table {
   position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%);
@@ -214,9 +212,7 @@
   .modal { padding: 14px; }
 }
 @media (max-width: 700px) {
-  #sound-toggle, #fx-toggle { top: 4px; bottom: auto; right: auto; font-size: 0.6rem; padding: 2px 5px; }
-  #sound-toggle { left: 30%; }
-  #fx-toggle { left: calc(30% + 56px); }
+  .battle-page #settings { top: 4px; bottom: auto; right: auto; left: 30%; font-size: 0.7rem; padding: 3px 10px; }
 }
 
 .admin { max-width: 760px; }
@@ -298,3 +294,12 @@
 .stat b { color: var(--gold); }
 .modal .progress { margin: 0 auto; }
 .levelup { font-family: var(--font-title); font-size: 1.5rem; color: var(--gold); }
+
+/* 설정창: 다른 창 위에도 뜬다 */
+.settings-layer { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 12px; background: rgba(0, 0, 0, 0.75); }
+.settings-layer .modal { width: min(420px, 100%); }
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.setting .btn { min-width: 84px; }
+.setting .volume { display: flex; align-items: center; gap: 8px; }
+.setting .volume b { min-width: 3.5em; text-align: right; }
+.setting input[type="range"] { width: min(180px, 36vw); padding: 0; accent-color: var(--gold); }

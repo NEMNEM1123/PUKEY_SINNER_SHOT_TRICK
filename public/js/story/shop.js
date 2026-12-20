@@ -16,7 +16,7 @@ function eligible(meta, shop, id) {
   return true;
 }
 
-/** 승리 후 입고. 2~3개(오버킬 +1) + 한 라운드 앰플 1종 + 확률로 메모. */
+/** 승리 후 입고. 5~6개(오버킬 +1) + 한 라운드 앰플 1종 + 확률로 메모. */
 export function restock(meta, shop, { overkill }, rng = cryptoRng) {
   const added = [];
   meta.shop.stockCount += 1;
@@ -24,7 +24,7 @@ export function restock(meta, shop, { overkill }, rng = cryptoRng) {
     meta.shop.shelf.push({ id, addedAt: meta.shop.stockCount });
     added.push(id);
   };
-  const count = 2 + (rng() < 0.5 ? 1 : 0) + (overkill ? 1 : 0);
+  const count = 5 + (rng() < 0.5 ? 1 : 0) + (overkill ? 1 : 0);
   for (let i = 0; i < count; i++) {
     const ids = Object.keys(shop.items).filter((id) => eligible(meta, shop, id));
     if (!ids.length) break;

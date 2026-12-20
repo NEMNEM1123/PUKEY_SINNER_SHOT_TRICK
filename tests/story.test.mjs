@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { newMeta, addXp, handMaxFor, springMaxFor, playerSetup, opponentSetup, opponentForCanto, drawRule, winRound, loseRound, rerollCost, roundReward, addEnkephalin, loadMeta } from '../public/js/story/progress.js';
+import { newMeta, addXp, handMaxFor, springMaxFor, playerSetup, opponentSetup, opponentForCanto, drawRule, winRound, loseRound, newStory, rerollCost, roundReward, addEnkephalin, loadMeta } from '../public/js/story/progress.js';
 import { restock, buy, cursedOffer } from '../public/js/story/shop.js';
 import { aiPlayCards, aiPick } from '../public/js/story/ai.js';
 import { createRound, startTurn, nextPicker, pickGlasses, drinkAndResolve, pickCount } from '../public/js/core/rules.js';
@@ -9,11 +9,11 @@ import { createRound, startTurn, nextPicker, pickGlasses, drinkAndResolve, pickC
 const load = (name) => JSON.parse(readFileSync(new URL(`../public/data/${name}.json`, import.meta.url)));
 const data = Object.fromEntries(['drinks', 'cards', 'opponents', 'rules', 'shop'].map((n) => [n, load(n)]));
 
-test('레벨 20 까지: 최대 취기 34, 손패 7, 태엽 3', () => {
+test('레벨 20 까지: 최대 취기 44, 손패 7, 태엽 3', () => {
   const meta = newMeta();
   addXp(meta, 100000);
   assert.equal(meta.level, 20);
-  assert.equal(playerSetup(meta, data).player.maxIntox, 34);
+  assert.equal(playerSetup(meta, data).player.maxIntox, 44);
   assert.equal(handMaxFor(20), 7);
   assert.deepEqual([2, 3, 6, 10].map(springMaxFor), [0, 1, 2, 3]);
 });
@@ -21,7 +21,7 @@ test('레벨 20 까지: 최대 취기 34, 손패 7, 태엽 3', () => {
 test('상점: 첫 승리에 입고, 색욕·질투 조건, 순서, 구매가 해금에 반영', () => {
   const meta = newMeta();
   restock(meta, data.shop, { overkill: false });
-  assert.ok(meta.shop.shelf.length >= 3);
+  assert.ok(meta.shop.shelf.length >= 6);
   for (let i = 0; i < 300; i++) {
     meta.shop.shelf = [];
     for (const id of restock(meta, data.shop, { overkill: false })) {
@@ -39,13 +39,13 @@ test('상점: 첫 승리에 입고, 색욕·질투 조건, 순서, 구매가 해
   assert.equal(meta.enkephalin, 849);
 });
 
-test('저주받은 태엽은 패배 후에만, 진열대는 8칸', () => {
+test('저주받은 태엽은 패배 후에만, 진열대는 12칸', () => {
   const meta = newMeta();
   assert.equal(cursedOffer(meta, data.shop), null);
   meta.story.lost = true;
   assert.equal(cursedOffer(meta, data.shop), 'cursed_1');
   for (let i = 0; i < 30; i++) restock(meta, data.shop, { overkill: true });
-  assert.ok(meta.shop.shelf.length <= 8);
+  assert.ok(meta.shop.shelf.length <= 12);
 });
 
 test('태엽이 없으면 게임 오버, 성장은 유지', () => {
@@ -113,4 +113,21 @@ test('보상은 칸토·라운드가 오를수록 늘고, 보유량은 999 를 �
   addEnkephalin(meta, 500);
   assert.equal(meta.enkephalin, 999);
   assert.equal(loadMeta({ enkephalin: 5000 }).enkephalin, 999);
+});
+
+test('확인 한 장을 들고 시작하고, 새로하기는 진행만 지운다', () => {
+  const meta = newMeta();
+  for (let i = 0; i < 50; i++) assert.equal(playerSetup(meta, data).player.hand[0], 'check');
+  addXp(meta, 100000);
+  const { hand, handMax } = playerSetup(meta, data).player;
+  assert.equal(hand[0], 'check');
+  assert.ok(hand.length <= handMax);
+  meta.enkephalin = 500;
+  meta.story.canto = 4;
+  meta.shop.bought = ['wrath_1'];
+  newStory(meta);
+  assert.equal(meta.story.canto, 1);
+  assert.equal(meta.level, 20);
+  assert.equal(meta.enkephalin, 500);
+  assert.deepEqual(meta.shop.bought, ['wrath_1']);
 });

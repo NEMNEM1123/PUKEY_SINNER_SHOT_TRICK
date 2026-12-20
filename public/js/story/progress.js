@@ -3,6 +3,9 @@ import { cryptoRng, pickOne } from '../core/rng.js';
 
 export const BASIC_CARDS = ['check', 'double', 'cooloff'];
 export const MAX_LEVEL = 20;
+export const BASE_INTOX = 25;
+/** 단테가 받는 기본 카드의 비율: 확인이 5장 중 3장. */
+const PLAYER_BASICS = ['check', 'check', 'check', 'double', 'cooloff'];
 export const MAX_ENKEPHALIN = 999;
 
 export const addEnkephalin = (meta, amount) => {
@@ -15,6 +18,11 @@ export const ENDINGS = {
 };
 
 const freshStory = () => ({ canto: 1, round: 1, fragments: 0, springsUsed: 0, lost: false, talked: false, overkillRounds: 0 });
+
+/** 새로하기: 칸토 진행만 처음으로. 레벨, 엔케팔린, 해금은 남는다. */
+export function newStory(meta) {
+  meta.story = freshStory();
+}
 
 export function newMeta() {
   return {
@@ -73,18 +81,20 @@ export function playerSetup(meta, data, rng = cryptoRng) {
     cardMaxLevel[data.drinks[sin].card] = [1, 2, 3, 4].filter((t) => meta.shop.bought.includes(`${sin}_${t}`)).length;
   }
   const cursed = meta.shop.bought.filter((id) => id.startsWith('cursed_'));
-  const maxIntox = 15 + (meta.level - 1) + 5 * owned(meta, 'persona_')
+  const maxIntox = BASE_INTOX + (meta.level - 1) + 5 * owned(meta, 'persona_')
     + cursed.reduce((s, id) => s + data.shop.items[id].bonus, 0);
-  const deck = [...BASIC_CARDS, ...sins.map((s) => data.drinks[s].card)];
+  const deck = [...PLAYER_BASICS, ...sins.map((s) => data.drinks[s].card)];
   const handMax = handMaxFor(meta.level);
   const startCount = Math.min(handMax, startCardsFor(meta.level) + (pending.includes('ampoule_start_card') ? 1 : 0));
-  const hand = Array.from({ length: startCount }, () => pickOne(deck, rng));
-  const pool = ['house_light', 'house_strong', ...sins];
+  // 확인 한 장은 언제나 들고 시작한다.
+  const hand = ['check', ...Array.from({ length: startCount }, () => pickOne(deck, rng))].slice(0, handMax);
+  // 확인이 나오는 기본 술은 병 후보에 두 번씩 넣는다.
+  const pool = ['house_light', 'house_strong', 'house_light', 'house_strong', ...sins];
   for (const sin of sins) if (pending.includes(`${sin}_5`)) pool.push(sin, sin, sin);
 
   return {
     player: {
-      maxIntox, handMax, hand, cardMaxLevel, deck, basicCards: BASIC_CARDS,
+      maxIntox, handMax, hand, cardMaxLevel, deck, basicCards: PLAYER_BASICS,
       reqBonus: pending.includes('ampoule_req_minus') ? 3 : 0,
     },
     pool,

@@ -5,12 +5,16 @@ let ctx = null;
 let noiseBuffer = null;
 let bus = null;
 let on = globalThis.localStorage?.getItem(KEY) !== 'off';
+const VOLUME_KEY = 'psst_volume';
+const GAIN = 1.6;
+let level = Number(globalThis.localStorage?.getItem(VOLUME_KEY) ?? 1);
+if (!(level >= 0 && level <= 1)) level = 1;
 
 /** 고음을 깎고, 작은 술집의 울림을 더한 출력단. */
 function output() {
   if (bus) return bus;
   bus = ctx.createGain();
-  bus.gain.value = 1.6;
+  bus.gain.value = GAIN * level;
   const soft = ctx.createBiquadFilter();
   soft.type = 'lowpass';
   soft.frequency.value = 7500;
@@ -161,8 +165,14 @@ export function play(name) {
 }
 
 export const soundOn = () => on;
-export function toggleSound() {
-  on = !on;
+export function setSound(value) {
+  on = value;
   localStorage.setItem(KEY, on ? 'on' : 'off');
-  return on;
+}
+
+export const volume = () => level;
+export function setVolume(value) {
+  level = Math.min(1, Math.max(0, value));
+  localStorage.setItem(VOLUME_KEY, String(level));
+  if (bus) bus.gain.value = GAIN * level;
 }

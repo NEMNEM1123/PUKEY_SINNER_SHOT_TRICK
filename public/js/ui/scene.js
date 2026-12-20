@@ -1,10 +1,9 @@
 // 대결 화면의 레이어, 상대 스프라이트 상태, 대사, 화면 효과 (DESIGN 6장).
 import { $, el, sleep } from './dom.js';
 import { pickOne, cryptoRng } from '../core/rng.js';
-import { play, soundOn, toggleSound } from './sfx.js';
+import { play } from './sfx.js';
+import { openSettings, textDelay } from './settings.js';
 import { handsMarkup } from './hands.js';
-
-const FX_KEY = 'psst_fx';
 
 export function createScene(data) {
   let opponentId = null;
@@ -12,31 +11,13 @@ export function createScene(data) {
   let ratio = 0;
   let current = '';
   let typing = null;
-  let fxOn = localStorage.getItem(FX_KEY) !== 'off';
 
   const wrap = $('#opp');
   const dialog = $('#dialog');
   $('#counter').src = data.assets.fg_counter;
   $('#hands').innerHTML = handsMarkup(data.assets.hand_glove);
-  document.body.classList.toggle('fx-off', !fxOn);
 
-  const fxButton = $('#fx-toggle');
-  const labelFx = () => { fxButton.textContent = `화면 효과 ${fxOn ? '켜짐' : '꺼짐'}`; };
-  fxButton.addEventListener('click', () => {
-    fxOn = !fxOn;
-    localStorage.setItem(FX_KEY, fxOn ? 'on' : 'off');
-    document.body.classList.toggle('fx-off', !fxOn);
-    labelFx();
-  });
-  labelFx();
-
-  const soundButton = $('#sound-toggle');
-  const labelSound = () => { soundButton.textContent = `소리 ${soundOn() ? '켜짐' : '꺼짐'}`; };
-  soundButton.addEventListener('click', () => {
-    toggleSound();
-    labelSound();
-  });
-  labelSound();
+  $('#settings').addEventListener('click', () => openSettings());
 
   /** 상태 그림을 150ms 크로스페이드로 바꾼다. */
   function show(state) {
@@ -94,11 +75,15 @@ export function createScene(data) {
     void dialog.offsetWidth;
     dialog.classList.add('show');
     fade = setTimeout(() => dialog.classList.remove('show'), 3500 + text.length * 90);
-    typing = setInterval(() => {
-      body.textContent = text.slice(0, ++n);
-      if (n % 3 === 1) play('blip');
-      if (n >= text.length) clearInterval(typing);
-    }, 25);
+    const delay = textDelay();
+    if (!delay) body.textContent = text;
+    else {
+      typing = setInterval(() => {
+        body.textContent = text.slice(0, ++n);
+        if (n % 3 === 1) play('blip');
+        if (n >= text.length) clearInterval(typing);
+      }, delay);
+    }
     dialog.onclick = () => {
       clearInterval(typing);
       body.textContent = text;
