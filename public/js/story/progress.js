@@ -179,14 +179,11 @@ export function winRound(meta, data, { overkill }) {
   return { cantoCleared: true, ending };
 }
 
-/** 라운드 패배 처리. 태엽이 있으면 같은 라운드 재도전, 없으면 게임 오버. */
+/** 라운드 패배 처리. 어느 쪽이든 칸토 1부터 다시 한다. 태엽이 없으면 게임 오버. */
 export function loseRound(meta) {
-  const s = meta.story;
-  s.talked = false;
-  s.overkillRounds = 0;
   if (springsLeft(meta) > 0) {
-    s.springsUsed += 1;
-    s.lost = true;
+    // 태엽을 감아 되돌린다. 쓴 태엽 수는 남는다.
+    meta.story = { ...freshStory(), springsUsed: meta.story.springsUsed + 1, lost: true };
     return { gameOver: false };
   }
   if (!meta.endings.includes('spring_out')) meta.endings.push('spring_out');
