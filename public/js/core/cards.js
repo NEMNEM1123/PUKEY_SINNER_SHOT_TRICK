@@ -1,6 +1,6 @@
 // 카드 뽑기와 효과. cards 는 data/cards.json 의 내용이다.
 // 손패 항목은 'check' 처럼 카드 id 이거나, 단계가 고정된 'ampoule:3' 형태다.
-import { pickOne } from './rng.js';
+import { pickOne, shuffle } from './rng.js';
 
 export const cardIdOf = (entry) => entry.split(':')[0];
 export const otherSide = (who) => (who === 'player' ? 'opponent' : 'player');
@@ -35,7 +35,7 @@ function targetGlass(state, target) {
   return glass;
 }
 
-// 카드 id → 효과. ctx = { state, who, self, params, level, target, face, data, rng }
+// 카드 id → 효과. ctx = { state, who, self, params, level, target, face, seen, discard, data, rng }
 export const effects = {
   check({ state, who, params, target, rng }) {
     const { glasses, known } = state.turn;
@@ -117,6 +117,49 @@ export const effects = {
 
   hangover({ self }) {
     self.statuses.push({ perGlass: 1, turns: 2 });
+    return {};
+  },
+
+  // 아래는 경쟁 전용으로 만든 카드 (스토리에서도 쓴다). peeked 는 쓴 사람에게만 알려야 한다.
+  peek({ state, who, rng }) {
+    return { peeked: shuffle(state[otherSide(who)].hand, rng).slice(0, 2) };
+  },
+
+  full_peek({ state, who }) {
+    return { peeked: [...state[otherSide(who)].hand] };
+  },
+
+  confiscate({ state, who, rng }) {
+    const hand = state[otherSide(who)].hand;
+    if (hand.length) hand.splice(Math.floor(rng() * hand.length), 1);
+    return {};
+  },
+
+  // seen: 엿본 카드, discard: 그중에서 고른 것. 모자란 만큼은 무작위로 버린다.
+  purge({ state, who, seen = [], discard = [], rng }) {
+    const hand = state[otherSide(who)].hand;
+    const left = [...seen];
+    let count = 2;
+    for (const id of discard.slice(0, 2)) {
+      const known = left.indexOf(id);
+      const at = hand.indexOf(id);
+      if (known < 0 || at < 0) continue;
+      left.splice(known, 1);
+      hand.splice(at, 1);
+      count -= 1;
+    }
+    while (count-- > 0 && hand.length) hand.splice(Math.floor(rng() * hand.length), 1);
+    return {};
+  },
+
+  swap_order({ state }) {
+    state.turn.order.reverse();
+    return {};
+  },
+
+  shuffle_again({ state, rng }) {
+    state.turn.glasses = shuffle(state.turn.glasses, rng);
+    state.turn.known = { player: {}, opponent: {} };
     return {};
   },
 };

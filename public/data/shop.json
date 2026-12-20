@@ -547,6 +547,41 @@
    "desc": "최대 취기 +12, 매 턴 술 교체 1회 추가 무료",
    "requires": "cursed_2"
   },
+  "pouch_1": {
+   "name": "손패 확장 Ⅰ",
+   "price": 100,
+   "icon": "card_reset",
+   "tier": "Ⅰ",
+   "kind": "pouch",
+   "desc": "손패 한도 +1 (4장)"
+  },
+  "pouch_2": {
+   "name": "손패 확장 Ⅱ",
+   "price": 100,
+   "icon": "card_reset",
+   "tier": "Ⅱ",
+   "kind": "pouch",
+   "desc": "손패 한도 +1 (5장)",
+   "requires": "pouch_1"
+  },
+  "pouch_3": {
+   "name": "손패 확장 Ⅲ",
+   "price": 100,
+   "icon": "card_reset",
+   "tier": "Ⅲ",
+   "kind": "pouch",
+   "desc": "손패 한도 +1 (6장)",
+   "requires": "pouch_2"
+  },
+  "pouch_4": {
+   "name": "손패 확장 Ⅳ",
+   "price": 100,
+   "icon": "card_reset",
+   "tier": "Ⅳ",
+   "kind": "pouch",
+   "desc": "손패 한도 +1 (7장)",
+   "requires": "pouch_3"
+  },
   "virgil_memo": {
    "name": "베르길리우스의 메모",
    "price": 0,

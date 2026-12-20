@@ -82,7 +82,7 @@ export function createMenu({ data, meta, save, say }) {
     return modal('상태', [
       `레벨 ${meta.level}${meta.level < MAX_LEVEL ? ` (경험치 ${meta.xp}/${xpToNext(meta.level)})` : ' (최대)'}`,
       `최대 취기 ${setup.player.maxIntox}`,
-      `손패 한도 ${handMaxFor(meta.level)}장`,
+      `손패 한도 ${handMaxFor(meta)}장`,
       `태엽 ${springsLeft(meta)}/${springMaxFor(meta.level)}`,
       `황금가지 조각 ${meta.story.fragments}/6`,
       `카드 해금: ${levels.join(' · ')}`,

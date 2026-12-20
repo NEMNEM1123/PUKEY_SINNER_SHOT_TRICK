@@ -29,6 +29,7 @@ function createSide(o) {
     intox: 0,
     handMax: o.handMax ?? 2,
     hand: [...(o.hand ?? [])],
+    chooseDiscard: !!o.chooseDiscard, // 넘쳐도 받고, 무엇을 버릴지 직접 고른다
     cardMaxLevel: o.cardMaxLevel ?? {},
     basicCards: o.basicCards,
     deck: o.deck,
@@ -68,8 +69,8 @@ function applyMaxPenalty(state, who) {
 }
 
 function giveCard(side, entry, list) {
-  // 손패 한도를 넘는 카드는 버린다.
-  if (!entry || side.hand.length >= side.handMax) return;
+  // 손패 한도를 넘는 카드는 버린다. 직접 고르는 쪽은 일단 받는다 (discardCard).
+  if (!entry || (side.hand.length >= side.handMax && !side.chooseDiscard)) return;
   side.hand.push(entry);
   list?.push(entry);
 }
@@ -123,6 +124,7 @@ export function startTurn(state, data, { rng = cryptoRng, firstPicker = 'player'
     mods: { player: fresh(), opponent: fresh() },
     locked: { player: false, opponent: false }, // 즉시 선택 카드를 쓰면 true
     used: { player: 0, opponent: 0 },
+    infoUsed: { player: [], opponent: [] },
     cardLimit: all.includes('chivalry') ? 1 : Infinity,
     reqAdd: all.includes('family_honor') ? 15 : 0,
     order: [first, otherSide(first)],
@@ -176,6 +178,7 @@ export function usableLevel(state, data, who, handIndex) {
   const [id, fixed] = entry.split(':');
   const card = data.cards[id];
   if (!card || card.reaction) return 0;
+  if (card.category === 'info' && turn.infoUsed[who].includes(id)) return 0;
   if (card.special) return Number(fixed ?? 1);
   return effectiveLevel(card, side.cardMaxLevel[id] ?? 1, side.intox, turn.reqAdd - side.reqBonus, maxOf(state, who));
 }
@@ -186,8 +189,39 @@ export function removeFromHand(state, who, handIndex) {
   if (who === 'player' && state.turn?.bound != null && handIndex < state.turn.bound) state.turn.bound -= 1;
 }
 
-/** 손패의 카드를 쓴다. 잔을 고르는 카드는 target, 천국지옥은 face 도 필요하다. */
-export function playCard(state, data, who, handIndex, { target = null, face = null, rng = cryptoRng } = {}) {
+/** 손패 한도를 넘었을 때 한 장을 버린다. 작살에 묶인 카드를 버리면 그 자리의 카드가 대신 묶인다. */
+export function discardCard(state, who, handIndex) {
+  const hand = state[who].hand;
+  if (!hand[handIndex]) throw new Error('버릴 카드가 없습니다');
+  const bound = state.turn?.bound;
+  if (who === 'player' && bound === handIndex) {
+    hand.splice(handIndex, 1);
+    state.turn.bound = hand.length ? Math.min(bound, hand.length - 1) : null;
+  } else removeFromHand(state, who, handIndex);
+}
+
+const REFLECTABLE = ['bell', 'kiss', 'blessing'];
+
+/** 상대가 cardId 를 쓸 때 who 가 반응으로 낼 수 있는 손패 번호. */
+export function reactions(state, data, who, cardId) {
+  const turn = state.turn;
+  const side = state[who];
+  if (!turn || turn.done || turn.used[who] >= turn.cardLimit) return [];
+  return side.hand.map((entry, index) => {
+    const id = cardIdOf(entry);
+    const card = data.cards[id];
+    if (!card?.reaction || (who === 'player' && turn.bound === index)) return -1;
+    if (id === 'reflect' && !REFLECTABLE.includes(cardId)) return -1;
+    const req = turn.reqAdd - side.reqBonus;
+    return effectiveLevel(card, 1, side.intox, req, maxOf(state, who)) ? index : -1;
+  }).filter((index) => index >= 0);
+}
+
+/**
+ * 손패의 카드를 쓴다. 잔을 고르는 카드는 target, 천국지옥은 face 도 필요하다.
+ * counter 는 상대가 반응으로 낸 손패 번호 (무효화, 되받아치기).
+ */
+export function playCard(state, data, who, handIndex, { target = null, face = null, seen, discard, counter = null, rng = cryptoRng } = {}) {
   const level = usableLevel(state, data, who, handIndex);
   if (!level) throw new Error('지금은 쓸 수 없는 카드입니다');
   const entry = state[who].hand[handIndex];
@@ -196,14 +230,32 @@ export function playCard(state, data, who, handIndex, { target = null, face = nu
   if (card.target === 'glass' && !state.turn.glasses[target]) throw new Error('잔을 골라야 합니다');
   if (cardId === 'coin' && face !== 'water' && face !== 'spirit') throw new Error('동전의 면이 필요합니다');
 
+  const foe = otherSide(who);
+  let countered = null;
+  if (counter !== null) {
+    if (!reactions(state, data, foe, cardId).includes(counter)) throw new Error('지금은 쓸 수 없는 카드입니다');
+    countered = cardIdOf(state[foe].hand[counter]);
+    removeFromHand(state, foe, counter);
+    state.turn.used[foe] += 1;
+  }
+
   removeFromHand(state, who, handIndex);
   state.turn.used[who] += 1;
   if (card.instant) state.turn.locked[who] = true;
+  if (card.category === 'info') state.turn.infoUsed[who].push(cardId);
+  if (countered === 'nullify') return { cardId, level, target, countered };
+  const params = card.levels[level - 1];
+  if (countered === 'reflect' && cardId === 'blessing') {
+    // 되받아친 축복은 원래 사용자가 마시는 취기를 그만큼 늘린다.
+    state.turn.mods[who].gainMult = params.mult;
+    return { cardId, level, target, countered };
+  }
+  const user = countered === 'reflect' ? foe : who;
   const outcome = effects[cardId]({
-    state, who, self: state[who], params: card.levels[level - 1], level, target, face, data, rng,
+    state, who: user, self: state[user], params, level, target, face, seen, discard, data, rng,
   });
-  applyMaxPenalty(state, who);
-  return { cardId, level, target, ...outcome };
+  applyMaxPenalty(state, user);
+  return { cardId, level, target, countered, ...outcome };
 }
 
 /** who 가 고를 수 있는 잔 번호. 봉쇄된 잔은 단테만 못 고른다. */

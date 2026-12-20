@@ -90,16 +90,16 @@ export function createView(data) {
       }));
     },
 
-    renderHand(state, { onCard } = {}) {
+    renderHand(state, { onCard, discard = false } = {}) {
       $('#hand').replaceChildren(...state.player.hand.map((entry, i) => {
         const usable = usableLevel(state, data, 'player', i);
         const id = cardIdOf(entry);
         const unlocked = state.player.cardMaxLevel[id] ?? 1;
         return cardElement(entry, {
           level: usable || unlocked,
-          usable: !!usable && !!onCard,
+          usable: discard || (!!usable && !!onCard),
           bound: state.turn?.bound === i,
-          onclick: () => usable && onCard?.(i),
+          onclick: () => (discard || usable) && onCard?.(i),
         });
       }));
       dealCards($('#hand'), state.player.hand);

@@ -1,6 +1,6 @@
 // 경쟁 모드 한 매치의 상태 기계 (DESIGN 4장). DOM 과 타이머를 쓰지 않는다.
 // 0번이 core 의 'player', 1번이 'opponent'. 시간은 now() 로 받는다.
-import { cryptoRng, pickOne, shuffle } from './rng.js';
+import { cryptoRng, pickOne } from './rng.js';
 import { cardIdOf, effects, effectiveLevel } from './cards.js';
 import {
   SIDES, createRound, startTurn, rerollBottles, usableLevel, removeFromHand, pickCount, pickable,
@@ -264,45 +264,26 @@ function applyCard(match, play, reflected) {
   const { by, cardId, level, target, face, discard } = play;
   const i = reflected ? other(by) : by;
   const who = SIDES[i];
-  const foeSide = state[SIDES[other(by)]];
   const card = data.cards[cardId];
   const result = { kind: 'effect', by, cardId, reflected };
 
   if (reflected) emit(match, { kind: 'reflected', by, cardId });
-  if (cardId === 'peek') {
-    match.peeked[by] = shuffle(foeSide.hand, rng).slice(0, 2);
-  } else if (cardId === 'full_peek') {
-    match.peeked[by] = [...foeSide.hand];
-  } else if (cardId === 'confiscate') {
-    if (foeSide.hand.length) removeFromHand(state, SIDES[other(by)], Math.floor(rng() * foeSide.hand.length));
-  } else if (cardId === 'purge') {
-    let count = 2;
-    const seen = [...match.peeked[by]];
-    for (const id of discard.slice(0, 2)) {
-      const known = seen.indexOf(id);
-      const at = foeSide.hand.indexOf(id);
-      if (known < 0 || at < 0) continue;
-      seen.splice(known, 1);
-      foeSide.hand.splice(at, 1);
-      count -= 1;
-    }
-    while (count-- > 0 && foeSide.hand.length) foeSide.hand.splice(Math.floor(rng() * foeSide.hand.length), 1);
-  } else if (cardId === 'swap_order') {
-    state.turn.order.reverse();
-  } else if (cardId === 'shuffle_again') {
-    state.turn.glasses = shuffle(state.turn.glasses, rng);
-    state.turn.known = { player: {}, opponent: {} };
-  } else if (cardId === 'blessing' && reflected) {
+  if (cardId === 'blessing' && reflected) {
     // 되받아친 축복은 원래 사용자가 마시는 취기를 그만큼 늘린다.
     state.turn.mods[SIDES[by]].gainMult = card.levels[level - 1].mult;
   } else {
     const before = state[who].maxPenalty;
     Object.assign(result, effects[cardId]({
       state, who, self: state[who], params: card.levels[level - 1], level, target, face, data, rng,
+      seen: match.peeked[by], discard,
     }));
     if (state[who].maxPenalty !== before) {
       state[who][who === 'player' ? 'maxIntox' : 'max'] -= state[who].maxPenalty;
       state[who].maxPenalty = 0;
+    }
+    if (result.peeked) {
+      match.peeked[by] = result.peeked;
+      delete result.peeked;
     }
   }
   // 확인 결과와 동전 면은 쓴 사람에게만 알린다.

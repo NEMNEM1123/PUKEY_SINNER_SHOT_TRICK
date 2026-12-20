@@ -4,17 +4,18 @@ import { readFileSync } from 'node:fs';
 import { newMeta, addXp, handMaxFor, springMaxFor, playerSetup, opponentSetup, opponentForCanto, drawRule, winRound, loseRound, newStory, rerollCost, roundReward, addEnkephalin, loadMeta } from '../public/js/story/progress.js';
 import { restock, buy, cursedOffer } from '../public/js/story/shop.js';
 import { aiPlayCards, aiPick } from '../public/js/story/ai.js';
-import { createRound, startTurn, nextPicker, pickGlasses, drinkAndResolve, pickCount } from '../public/js/core/rules.js';
+import { createRound, startTurn, nextPicker, pickGlasses, drinkAndResolve, pickCount, discardCard, reactions, playCard } from '../public/js/core/rules.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../public/data/${name}.json`, import.meta.url)));
-const data = Object.fromEntries(['drinks', 'cards', 'opponents', 'rules', 'shop'].map((n) => [n, load(n)]));
+const data = Object.fromEntries(['drinks', 'cards', 'cards_ranked', 'opponents', 'rules', 'shop'].map((n) => [n, load(n)]));
+data.cards = { ...data.cards, ...data.cards_ranked };
 
-test('레벨 20 까지: 최대 취기 44, 손패 7, 태엽 3', () => {
+test('레벨 20 까지: 최대 취기 44, 손패는 기본 3장, 태엽 3', () => {
   const meta = newMeta();
   addXp(meta, 100000);
   assert.equal(meta.level, 20);
   assert.equal(playerSetup(meta, data).player.maxIntox, 44);
-  assert.equal(handMaxFor(20), 7);
+  assert.equal(handMaxFor(meta), 3);
   assert.deepEqual([2, 3, 6, 10].map(springMaxFor), [0, 1, 2, 3]);
 });
 
@@ -89,6 +90,7 @@ test('모든 상대 × 모든 규칙으로 AI 대 AI 라운드가 끝난다', ()
       const state = createRound({ player: setup.player, opponent: opponentSetup(data, id, 3), pool: setup.pool });
       while (!state.result) {
         startTurn(state, data, { rules: [rule] });
+        while (state.player.hand.length > state.player.handMax) discardCard(state, 'player', 0);
         aiPlayCards(state, data, 'opponent', cfg.ai);
         aiPlayCards(state, data, 'player', cfg.ai);
         while (nextPicker(state)) {
@@ -130,4 +132,59 @@ test('확인 한 장을 들고 시작하고, 새로하기는 진행만 지운다
   assert.equal(meta.level, 20);
   assert.equal(meta.enkephalin, 500);
   assert.deepEqual(meta.shop.bought, ['wrath_1']);
+});
+
+const storyRound = (hand, meta = newMeta()) => {
+  const setup = playerSetup(meta, data);
+  const state = createRound({ player: { ...setup.player, hand }, opponent: opponentSetup(data, 'faust', 1), pool: setup.pool });
+  startTurn(state, data);
+  return state;
+};
+
+test('손패 확장을 사면 한도가 늘고, 넘친 카드는 직접 버린다', () => {
+  const meta = newMeta();
+  meta.enkephalin = 999;
+  meta.shop.shelf = ['pouch_1', 'pouch_2'].map((id) => ({ id, addedAt: 1 }));
+  for (const id of ['pouch_1', 'pouch_2']) assert.ok(buy(meta, data.shop, id).ok);
+  assert.equal(handMaxFor(meta), 5);
+
+  const state = storyRound(['check', 'check', 'check']);
+  state.player.lastDrunk = ['house_light'];
+  state.turn.done = true;
+  startTurn(state, data);
+  assert.equal(state.player.hand.length, 4);
+  state.turn.bound = 3;
+  discardCard(state, 'player', 3);
+  assert.equal(state.player.hand.length, 3);
+  assert.equal(state.turn.bound, 2);
+  // 상대는 지금처럼 한도를 넘지 않는다.
+  state.opponent.hand = Array(state.opponent.handMax).fill('check');
+  state.opponent.lastDrunk = ['house_light'];
+  state.turn.done = true;
+  startTurn(state, data);
+  assert.equal(state.opponent.hand.length, state.opponent.handMax);
+});
+
+test('스토리에서 경쟁 카드: 엿보기, 압수, 순서 뒤집기, 무효화, 되받아치기', () => {
+  const state = storyRound(['full_peek', 'confiscate', 'swap_order']);
+  state.player.intox = 20;
+  state.opponent.hand = ['check', 'double'];
+  assert.deepEqual(playCard(state, data, 'player', 0).peeked, ['check', 'double']);
+  playCard(state, data, 'player', 0);
+  assert.equal(state.opponent.hand.length, 1);
+  playCard(state, data, 'player', 0);
+  assert.equal(state.turn.order[0], 'opponent');
+
+  for (const [counter, drinks] of [['nullify', [1, 1]], ['reflect', [1, 2]]]) {
+    const round = storyRound([counter]);
+    round.player.intox = 24;
+    round.opponent.intox = 50;
+    round.opponent.hand = ['bell'];
+    round.opponent.cardMaxLevel.bell = 4;
+    assert.deepEqual(reactions(round, data, 'player', 'bell'), [0]);
+    const used = playCard(round, data, 'opponent', 0, { counter: 0 });
+    assert.equal(used.countered, counter);
+    assert.deepEqual([round.turn.mods.player.drinks, round.turn.mods.opponent.drinks], drinks);
+    assert.equal(round.player.hand.length, 0);
+  }
 });

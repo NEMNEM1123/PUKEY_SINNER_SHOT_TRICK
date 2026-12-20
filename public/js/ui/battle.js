@@ -3,8 +3,9 @@ import { $, el, modal } from './dom.js';
 import { cardIdOf } from '../core/cards.js';
 import {
   startTurn, rerollBottles, playCard, pickCount, pickable, pickGlasses, nextPicker, drinkAndResolve,
+  discardCard, reactions,
 } from '../core/rules.js';
-import { aiPlayCards, aiPick } from '../story/ai.js';
+import { aiNextCard, aiPick } from '../story/ai.js';
 import { play } from './sfx.js';
 import * as anim from './anim.js';
 
@@ -34,6 +35,8 @@ export function createBattle({ data, view, scene }) {
    */
   return async function run(state, cfg, hooks = {}) {
     const names = { player: '단테', opponent: cfg.name };
+    let peeked = []; // 이번 턴에 엿본 상대 손패
+    const cardNames = (list) => list.map((e) => data.cards[cardIdOf(e)].name).join(', ') || '없음';
     const draw = () => {
       view.renderScore(state, names);
       scene.update?.(state);
@@ -41,14 +44,14 @@ export function createBattle({ data, view, scene }) {
     };
 
     /** 사용자의 다음 조작을 기다린다. */
-    function waitInput({ cards = false, glasses = false, selected = [], buttons = [] }) {
+    function waitInput({ cards = false, discard = false, glasses = false, selected = [], buttons = [] }) {
       return new Promise((resolve) => {
         const done = (value) => {
           view.buttons([]);
           resolve(value);
         };
         view.renderTable(state, { selected, onGlass: glasses ? (i) => done({ glass: i }) : null });
-        view.renderHand(state, { onCard: cards ? (i) => done({ card: i }) : null });
+        view.renderHand(state, { onCard: cards || discard ? (i) => done({ card: i }) : null, discard });
         view.buttons([
           ...buttons.map((b) => ({ ...b, onclick: () => done({ button: b.id }) })),
           { id: 'status', label: '상태 보기', onclick: () => {
@@ -67,8 +70,38 @@ export function createBattle({ data, view, scene }) {
         text += `: ${used.seen.map((i) => `${i + 1}번 잔 ${state.turn.known.player[i].abv}`).join(', ')}`;
       }
       if ((used.cardId === 'blessing' || used.cardId === 'coin') && who === 'opponent') text += `: ${used.target + 1}번 잔`;
+      if (used.countered === 'nullify') text += ' → 무효화!';
+      if (used.countered === 'reflect') text += ' → 되받아치기!';
       view.log(text);
       await scene.playCard?.(used.cardId, who);
+      if (used.countered) {
+        play('nullify');
+        await scene.playCard?.(used.countered, who === 'player' ? 'opponent' : 'player');
+      }
+      if (used.cardId === 'shuffle_again' && !used.countered) await anim.shuffle();
+    }
+
+    /** 손패가 한도를 넘었으면 넘친 만큼 고르게 해서 버린다. */
+    async function discardExtra() {
+      while (state.player.hand.length > state.player.handMax) {
+        view.prompt(`손패 한도 ${state.player.handMax}장: 버릴 카드를 고르세요. (${state.player.hand.length - state.player.handMax}장)`);
+        const input = await waitInput({ discard: true });
+        const name = data.cards[cardIdOf(state.player.hand[input.card])].name;
+        discardCard(state, 'player', input.card);
+        play('card');
+        view.log(`버림: ${name}`);
+      }
+    }
+
+    /** 대청소: 엿본 카드 중 버리게 할 것을 고른다. */
+    async function choosePurge() {
+      if (!peeked.length) return [];
+      const boxes = peeked.map((id) => el('input', { type: 'checkbox', value: id }));
+      const ok = await modal('대청소', [
+        el('p', {}, '엿본 카드 중 버리게 할 것을 2장까지 고른다. 모자라면 무작위로 버린다.'),
+        ...boxes.map((box, k) => el('label', {}, box, ` ${cardNames([peeked[k]])}`)),
+      ], [{ label: '버리게 한다', value: true }, { label: '취소', value: false }]);
+      return ok ? boxes.filter((b) => b.checked).slice(0, 2).map((b) => b.value) : null;
     }
 
     async function useCard(index) {
@@ -82,6 +115,11 @@ export function createBattle({ data, view, scene }) {
         return;
       }
       const options = {};
+      if (id === 'purge') {
+        options.seen = peeked;
+        options.discard = await choosePurge();
+        if (!options.discard) return;
+      }
       if (card.target === 'glass') {
         view.prompt(`${card.name}: 잔을 고르세요.`);
         const pick = await waitInput({ glasses: true, buttons: [{ id: 'cancel', label: '취소' }] });
@@ -94,8 +132,14 @@ export function createBattle({ data, view, scene }) {
       }
       hooks.payCard?.();
       scene.dante?.();
-      await announce('player', playCard(state, data, 'player', index, options));
+      const used = playCard(state, data, 'player', index, options);
+      await announce('player', used);
       draw();
+      if (used.peeked) {
+        peeked = used.peeked;
+        view.log(`엿본 상대 손패: ${cardNames(peeked)}`);
+        await modal('상대 손패', el('p', {}, cardNames(peeked)), [{ label: '확인', value: true }]);
+      }
     }
 
     function currentLevel(index) {
@@ -117,19 +161,50 @@ export function createBattle({ data, view, scene }) {
       view.renderTable(state);
     }
 
-    async function playerTurn() {
-      // 상대가 선이면 카드를 먼저 다 쓴 뒤 상대가 고른다.
-      while (nextPicker(state) === 'opponent') {
-        view.prompt(`${cfg.name}이(가) 먼저 고릅니다. 카드를 쓰려면 지금 쓰세요.`);
-        const input = await waitInput({ cards: true, buttons: [{ id: 'next', label: '선택으로' }] });
-        if (input.card !== undefined) await useCard(input.card);
-        else if (input.button === 'next') {
-          state.turn.locked.player = true;
-          await opponentPicks();
+    /** 상대가 카드를 다 쓴다. 반응 카드를 낼 수 있으면 먼저 물어본다. */
+    async function opponentCards() {
+      const skipped = new Set();
+      for (let guard = 0; guard < 20; guard++) {
+        const next = aiNextCard(state, data, 'opponent', cfg.ai, skipped);
+        if (!next) return;
+        const id = cardIdOf(state.opponent.hand[next.index]);
+        let counter = null;
+        const options = hooks.canPay && !hooks.canPay() ? [] : reactions(state, data, 'player', id);
+        if (options.length) {
+          view.renderHand(state);
+          counter = await modal(`${cfg.name}: ${data.cards[id].name}`, el('p', {}, data.cards[id].levels[0].text), [
+            ...options.map((i) => {
+              const name = data.cards[cardIdOf(state.player.hand[i])].name;
+              return { label: name, value: i, data: 'react' };
+            }),
+            { label: '그냥 둔다', value: null, data: 'fight' },
+          ]);
+          if (counter !== null) {
+            hooks.payCard?.();
+            scene.dante?.();
+          }
         }
+        await announce('opponent', playCard(state, data, 'opponent', next.index, { ...next.choice, counter }));
+        draw();
       }
+    }
+
+    async function playerTurn() {
       const selected = [];
+      // '순서 뒤집기'를 쓰면 도중에도 먼저 고르는 쪽이 바뀐다.
       while (!state.turn.picked.player && pickCount(state, 'player') > 0) {
+        if (nextPicker(state) === 'opponent') {
+          // 상대가 선이면 카드를 먼저 다 쓴 뒤 상대가 고른다.
+          selected.length = 0;
+          view.prompt(`${cfg.name}이(가) 먼저 고릅니다. 카드를 쓰려면 지금 쓰세요.`);
+          const input = await waitInput({ cards: true, buttons: [{ id: 'next', label: '선택으로' }] });
+          if (input.card !== undefined) await useCard(input.card);
+          else if (input.button === 'next') {
+            state.turn.locked.player = true;
+            await opponentPicks();
+          }
+          continue;
+        }
         const need = pickCount(state, 'player');
         const smash = state.turn.mods.player.smash;
         view.prompt(smash ? '깰 잔을 고르세요.' : `마실 잔을 고르세요. (${selected.length}/${need})`);
@@ -157,6 +232,10 @@ export function createBattle({ data, view, scene }) {
       const options = (await hooks.beforeTurn?.(state)) ?? {};
       startTurn(state, data, options);
       draw();
+      peeked = [];
+      if (state.turn.drawn.player.length) view.log(`드로우: ${cardNames(state.turn.drawn.player)}`);
+      await discardExtra();
+      draw();
       let fresh = true;
 
       // 술 공개 (교체 선택)
@@ -182,16 +261,10 @@ export function createBattle({ data, view, scene }) {
         fresh = true;
       }
 
-      if (state.turn.drawn.player.length) {
-        view.log(`드로우: ${state.turn.drawn.player.map((e) => data.cards[cardIdOf(e)].name).join(', ')}`);
-      }
       await anim.pour();
       view.renderTable(state);
       await anim.shuffle();
-      for (const used of aiPlayCards(state, data, 'opponent', cfg.ai)) {
-        await announce('opponent', used);
-        draw();
-      }
+      await opponentCards();
       scene.idle?.();
       await playerTurn();
       while (nextPicker(state) === 'opponent') await opponentPicks();

@@ -95,25 +95,29 @@ export function decide(state, data, who, id, level, cfg, rng) {
   }
 }
 
+/** 다음에 쓸 카드 { index, choice }. 없으면 null. skipped 에는 이번 턴에 안 쓰기로 한 카드가 쌓인다. */
+export function aiNextCard(state, data, who, cfg, skipped, rng = cryptoRng) {
+  for (;;) {
+    const options = state[who].hand
+      .map((entry, index) => ({ entry, index, level: usableLevel(state, data, who, index) }))
+      .filter((o) => o.level && !skipped.has(o.entry))
+      .sort((a, b) => Number(data.cards[cardIdOf(a.entry)].instant) - Number(data.cards[cardIdOf(b.entry)].instant));
+    if (!options.length) return null;
+    const { entry, index, level } = options[0];
+    const choice = rng() < cfg.cardUse ? decide(state, data, who, cardIdOf(entry), level, cfg, rng) : null;
+    if (choice) return { index, choice };
+    skipped.add(entry);
+  }
+}
+
 /** 상대의 카드 사용. 즉시 선택 카드는 마지막에 쓴다. 쓴 카드 목록을 돌려준다. */
 export function aiPlayCards(state, data, who, cfg, rng = cryptoRng) {
   const used = [];
   const skipped = new Set();
   for (let guard = 0; guard < 20; guard++) {
-    const options = state[who].hand
-      .map((entry, index) => ({ entry, index, level: usableLevel(state, data, who, index) }))
-      .filter((o) => o.level && !skipped.has(o.entry))
-      .sort((a, b) => Number(data.cards[cardIdOf(a.entry)].instant) - Number(data.cards[cardIdOf(b.entry)].instant));
-    if (!options.length) break;
-    const { entry, index, level } = options[0];
-    const id = cardIdOf(entry);
-    const choice = rng() < cfg.cardUse ? decide(state, data, who, id, level, cfg, rng) : null;
-    if (!choice) {
-      skipped.add(entry);
-      continue;
-    }
-    used.push(playCard(state, data, who, index, { ...choice, rng }));
+    const next = aiNextCard(state, data, who, cfg, skipped, rng);
+    if (!next) break;
+    used.push(playCard(state, data, who, next.index, { ...next.choice, rng }));
   }
   return used;
 }
-
