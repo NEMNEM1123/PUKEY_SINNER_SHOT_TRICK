@@ -31,6 +31,7 @@ export function createBattle({ data, view, scene }) {
     const names = { player: '단테', opponent: cfg.name };
     const draw = () => {
       view.renderScore(state, names);
+      scene.update?.(state);
       hooks.render?.(state);
     };
 
@@ -85,6 +86,7 @@ export function createBattle({ data, view, scene }) {
         options.face = await spinCoin(Number(fixed ?? Math.max(1, currentLevel(index))));
       }
       hooks.payCard?.();
+      scene.dante?.();
       await announce('player', playCard(state, data, 'player', index, options));
       draw();
     }
@@ -128,7 +130,10 @@ export function createBattle({ data, view, scene }) {
           const at = selected.indexOf(input.glass);
           if (at >= 0) selected.splice(at, 1);
           else selected.push(input.glass);
-          if (selected.length === pickCount(state, 'player')) pickGlasses(state, 'player', selected);
+          if (selected.length === pickCount(state, 'player')) {
+            pickGlasses(state, 'player', selected);
+            scene.dante?.();
+          }
         }
       }
     }
@@ -166,6 +171,7 @@ export function createBattle({ data, view, scene }) {
         await announce('opponent', used);
         draw();
       }
+      scene.idle?.();
       await playerTurn();
       while (nextPicker(state) === 'opponent') opponentPicks();
 

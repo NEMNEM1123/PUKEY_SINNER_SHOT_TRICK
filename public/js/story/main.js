@@ -25,7 +25,7 @@ const loadOpponent = () => {
   const id = opponentForCanto(data, meta.story.canto);
   cfg = { id, ...data.opponents[id] };
 };
-const menu = createMenu({ data, meta, save, say: (key) => scene.line?.(key) ?? '…' });
+const menu = createMenu({ data, meta, save, say: (key) => scene.line(key) });
 
 function renderStatus(rules = []) {
   const img = (id) => el('img', { src: data.assets[id], alt: '' });

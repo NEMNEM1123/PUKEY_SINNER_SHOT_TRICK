@@ -13,14 +13,25 @@
   <link rel="stylesheet" href="css/battle.css">
 </head>
 <body class="battle-page">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="shake1"><feTurbulence baseFrequency="0.02" seed="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter>
+    <filter id="shake2"><feTurbulence baseFrequency="0.02" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter>
+    <filter id="shake3"><feTurbulence baseFrequency="0.02" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
+  </svg>
   <div id="scene">
     <img id="bg" alt="">
-    <img id="opp" alt="">
+    <div id="opp"></div>
+    <img id="counter" alt="">
     <div id="table"></div>
     <aside id="status"></aside>
     <aside id="score"></aside>
+    <div id="hands"></div>
     <ul id="log"></ul>
+    <div id="vignette"></div>
+    <div id="flash"></div>
+    <button type="button" id="fx-toggle"></button>
   </div>
+  <div id="dialog"><b id="speaker"></b><span id="line"></span><i id="tick"></i></div>
   <div id="tray">
     <p id="prompt"></p>
     <div id="buttons"></div>

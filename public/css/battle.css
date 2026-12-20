@@ -3,8 +3,54 @@
 #scene { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 #scene > img { position: absolute; pointer-events: none; }
 #bg { inset: 0; width: 100%; height: 100%; object-fit: cover; }
-#bg:not([src]), #opp:not([src]) { display: none; }
-#opp { height: 115%; left: 50%; top: 0; transform: translateX(-50%); }
+#bg:not([src]), #counter:not([src]) { display: none; }
+/* 머리 기준점(--ax, --ay)을 화면 가운데, 위에서 27% 지점에 맞춘다. */
+#opp { position: absolute; height: 115%; aspect-ratio: 768 / 1152; left: 50%; top: calc(27% - var(--ay, 0.23) * 115%); transform: translateX(calc(var(--ax, 0.5) * -100%)); }
+#opp img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.15s; }
+#opp img.on { opacity: 1; }
+#opp[data-state="idle_0"] { animation: breathe 3s ease-in-out infinite; }
+#opp[data-state="idle_1"] { animation: lean 4s ease-in-out infinite; }
+#opp[data-state="idle_2"] { animation: stagger 2.2s ease-in-out infinite; }
+#opp[data-state="idle_2"] img { animation: jitter 0.45s steps(1) infinite; }
+#opp[data-state="strong"] { animation: hop 0.45s ease-out; }
+#opp[data-state="rule"] { animation: rule 0.6s ease-out forwards; }
+#opp[data-state="lose"] { animation: tremble 0.12s linear infinite; }
+#opp[data-state="defeat"] { animation: sink 2.5s ease-in forwards; }
+#opp[data-state="win"] { animation: raise 0.8s ease-out forwards; }
+@keyframes breathe { 50% { translate: 0 2px; } }
+@keyframes lean { 25% { rotate: 1.2deg; } 75% { rotate: -1.2deg; } }
+@keyframes stagger { 25% { rotate: 4deg; translate: 14px 0; } 75% { rotate: -4deg; translate: -14px 0; } }
+@keyframes jitter { 0% { filter: url(#shake1); } 33% { filter: url(#shake2); } 66% { filter: url(#shake3); } }
+@keyframes hop { 40% { translate: 0 -18px; } }
+@keyframes rule { 35% { filter: drop-shadow(0 0 24px #C8102E) brightness(1.3); } 100% { scale: 1.06; } }
+@keyframes tremble { 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
+@keyframes sink { to { translate: 0 14%; filter: brightness(0.6); } }
+@keyframes raise { to { translate: 0 -3%; scale: 1.03; } }
+
+#counter { left: 0; bottom: 0; width: 100%; height: 30%; object-fit: cover; object-position: top; }
+#hands { position: absolute; inset: auto 0 0 0; height: 30%; pointer-events: none; z-index: 4; }
+#hands .hand { position: absolute; bottom: -6px; height: 100%; }
+#hands .hand svg { height: 100%; display: block; }
+#hands .left { left: 12%; }
+#hands .right { right: 12%; transform: scaleX(-1); }
+
+#vignette { position: absolute; inset: -14px; pointer-events: none; z-index: 5; opacity: 0; transition: opacity 0.6s; box-shadow: inset 0 0 90px 40px rgba(160, 10, 30, 0.85); filter: url(#shake2); animation: throb 1.8s ease-in-out infinite; }
+@keyframes throb { 50% { scale: 1.015; } }
+#flash { position: absolute; inset: 0; pointer-events: none; z-index: 7; opacity: 0; box-shadow: inset 0 0 40px 14px #fff; }
+#flash.on { animation: flash 0.2s ease-out; }
+@keyframes flash { 30% { opacity: 1; } }
+.card-zoom { left: 50%; top: 45%; width: min(280px, 50%); transform: translate(-50%, -50%); z-index: 8; animation: zoom 0.6s ease-out; filter: drop-shadow(0 0 20px #000); }
+@keyframes zoom { from { scale: 0.3; opacity: 0; } 40% { scale: 1.05; opacity: 1; } }
+.fx-off #vignette, .fx-off #flash { display: none; }
+.fx-off #opp, .fx-off #opp img { animation: none !important; }
+
+#fx-toggle { position: absolute; right: 10px; bottom: 8px; z-index: 9; font: inherit; font-size: 0.7rem; color: var(--text); background: rgba(20, 16, 14, 0.8); border: 1px solid var(--panel); padding: 3px 8px; cursor: pointer; }
+#dialog { display: flex; gap: 10px; align-items: baseline; padding: 8px 14px; min-height: 44px; background: var(--panel); border-top: 1px solid var(--text); cursor: pointer; font-size: 0.95rem; }
+#speaker { font-family: var(--font-title); font-weight: 400; flex: none; }
+#line { flex: 1; }
+#tick { flex: none; font-style: normal; font-size: 0.8rem; opacity: 0.6; }
+#tick.pulse { animation: tick 0.5s ease-out; }
+@keyframes tick { from { opacity: 1; color: var(--gold); } }
 
 #table {
   position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%);
