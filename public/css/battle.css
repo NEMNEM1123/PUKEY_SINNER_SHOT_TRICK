@@ -229,7 +229,7 @@
 }
 
 .admin { max-width: 760px; }
-.admin [hidden] { display: none; }
+.admin [hidden] { display: none !important; }
 .admin section { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
 .admin .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
 .admin input { font: inherit; padding: 6px 8px; background: var(--bg); color: var(--text); border: 1px solid var(--text); }
