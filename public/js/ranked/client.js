@@ -36,6 +36,7 @@ const avatarName = (id) => data.opponents[id]?.name ?? '단테';
 function panel(...children) {
   const root = $('#overlay');
   root.style.backgroundImage = `linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.7)), url("${data.assets.bg_ranked}")`;
+  root.classList.add('solid');
   root.replaceChildren(el('div', { class: 'panel modal' }, ...children));
   root.hidden = false;
 }

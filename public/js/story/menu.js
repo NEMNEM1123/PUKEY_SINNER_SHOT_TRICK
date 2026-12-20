@@ -7,6 +7,7 @@ import { springsLeft, springMaxFor, handMaxFor, xpToNext, playerSetup, MAX_LEVEL
 
 export function createMenu({ data, meta, save, say }) {
   const icon = (id, cls = 'icon') => el('img', { class: cls, src: data.assets[id], alt: '' });
+  const room = () => ({ background: data.assets[meta.story.lost ? 'bg_bus' : 'bg_bar'] });
   const wallet = () => el('p', { class: 'wallet' }, icon('enkephalin'), ` ${meta.enkephalin}`);
 
   async function shop() {
@@ -70,7 +71,7 @@ export function createMenu({ data, meta, save, say }) {
     const list = data.shop.notes.filter((n) => meta.notes.includes(n.id));
     return modal('쪽지함', list.length
       ? list.map((n) => el('p', {}, icon('memo'), ` ${n.title} — ${n.text}`))
-      : el('p', {}, '아직 모은 쪽지가 없다.'), [{ label: '돌아간다', value: true }]);
+      : el('p', {}, '아직 모은 쪽지가 없다.'), [{ label: '돌아간다', value: true }], room());
   }
 
   function status() {
@@ -84,7 +85,7 @@ export function createMenu({ data, meta, save, say }) {
       `태엽 ${springsLeft(meta)}/${springMaxFor(meta.level)}`,
       `황금가지 조각 ${meta.story.fragments}/6`,
       `카드 해금: ${levels.join(' · ')}`,
-    ].map((t) => el('p', {}, t)), [{ label: '돌아간다', value: true }]);
+    ].map((t) => el('p', {}, t)), [{ label: '돌아간다', value: true }], room());
   }
 
   /** '대결한다'를 고르면 끝난다. */
@@ -101,7 +102,7 @@ export function createMenu({ data, meta, save, say }) {
         { label: meta.story.talked ? '한 잔, 한 대화 (완료)' : '한 잔, 한 대화', value: 'talk', disabled: meta.story.talked },
         { label: '대결한다', value: 'fight', data: 'fight' },
         { label: '타이틀로', value: 'title' },
-      ], { background: data.assets[lost ? 'bg_bus' : 'bg_bar'] });
+      ], room());
       if (choice === 'fight') return;
       if (choice === 'title') {
         location.href = 'index.html';
@@ -117,7 +118,7 @@ export function createMenu({ data, meta, save, say }) {
           el('p', {}, say('idle')),
           el('p', {}, '(째깍, 째깍)'),
           el('p', { class: 'note' }, '다음 대결 시작 때 양쪽 취기 +1'),
-        ], [{ label: '잔을 내려놓는다', value: true }]);
+        ], [{ label: '잔을 내려놓는다', value: true }], room());
       }
     }
   };

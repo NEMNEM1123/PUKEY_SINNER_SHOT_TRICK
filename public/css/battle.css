@@ -287,3 +287,6 @@
 @media (max-width: 700px) {
   #hands { z-index: 2; }
 }
+
+/* 배경 그림이 있는 창은 불투명하게: 창을 넘길 때 뒤의 대결 화면이 비치지 않는다. */
+#overlay.solid { background-color: var(--bg); animation: none !important; }

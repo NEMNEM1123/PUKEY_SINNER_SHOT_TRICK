@@ -1,10 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {
-  newMeta, addXp, handMaxFor, springMaxFor, playerSetup, opponentSetup, opponentForCanto, drawRule,
-  winRound, loseRound, rerollCost,
-} from '../public/js/story/progress.js';
+import { newMeta, addXp, handMaxFor, springMaxFor, playerSetup, opponentSetup, opponentForCanto, drawRule, winRound, loseRound, rerollCost, roundReward, addEnkephalin, loadMeta } from '../public/js/story/progress.js';
 import { restock, buy, cursedOffer } from '../public/js/story/shop.js';
 import { aiPlayCards, aiPick } from '../public/js/story/ai.js';
 import { createRound, startTurn, nextPicker, pickGlasses, drinkAndResolve, pickCount } from '../public/js/core/rules.js';
@@ -31,7 +28,7 @@ test('상점: 첫 승리에 입고, 색욕·질투 조건, 순서, 구매가 해
       assert.ok(!['lust_1', 'envy_1', 'persona_1', 'wrath_2', 'lost_2', 'cursed_1'].includes(id), id);
     }
   }
-  meta.enkephalin = 1000;
+  meta.enkephalin = 999;
   meta.shop.shelf = ['wrath_1', 'lost_1', 'ampoule_req_minus'].map((id) => ({ id, addedAt: 1 }));
   for (const id of ['wrath_1', 'lost_1', 'ampoule_req_minus']) assert.ok(buy(meta, data.shop, id).ok);
   const setup = playerSetup(meta, data);
@@ -39,7 +36,7 @@ test('상점: 첫 승리에 입고, 색욕·질투 조건, 순서, 구매가 해
   assert.equal(setup.player.cardMaxLevel.smash, 1);
   assert.equal(setup.player.cardMaxLevel.check, 2);
   assert.equal(setup.player.reqBonus, 3);
-  assert.equal(meta.enkephalin, 850);
+  assert.equal(meta.enkephalin, 849);
 });
 
 test('저주받은 태엽은 패배 후에만, 진열대는 8칸', () => {
@@ -105,4 +102,15 @@ test('모든 상대 × 모든 규칙으로 AI 대 AI 라운드가 끝난다', ()
       }
     }
   }
+});
+
+test('보상은 칸토·라운드가 오를수록 늘고, 보유량은 999 를 넘지 않는다', () => {
+  assert.equal(roundReward(1, 1, { overkill: false }), 120);
+  assert.equal(roundReward(1, 3, { overkill: false }), 160);
+  assert.equal(roundReward(6, 1, { overkill: false }), 420);
+  assert.equal(roundReward(2, 1, { overkill: true, doubles: 2 }), 540);
+  const meta = { enkephalin: 990 };
+  addEnkephalin(meta, 500);
+  assert.equal(meta.enkephalin, 999);
+  assert.equal(loadMeta({ enkephalin: 5000 }).enkephalin, 999);
 });

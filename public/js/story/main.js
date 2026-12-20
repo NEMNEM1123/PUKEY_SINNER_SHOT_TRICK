@@ -13,11 +13,12 @@ import { loadLocal, saveLocal } from './storage.js';
 import { syncSave, queueSync } from '../account.js';
 import {
   ENDINGS, addXp, playerSetup, opponentSetup, opponentForCanto, rerollCost, drawRule, roundReward,
-  winRound, loseRound, springsLeft,
+  winRound, loseRound, springsLeft, addEnkephalin, MAX_ENKEPHALIN,
 } from './progress.js';
 
 const data = await loadGameData();
 const view = createView(data);
+for (const id of ['bg_bar', 'bg_bus', 'bg_shop', 'bg_title']) new Image().src = data.assets[id];
 const scene = createScene(data);
 const battle = createBattle({ data, view, scene });
 // 로그인 상태면 먼저 서버 저장을 받아 온다. 실패해도 이 기기 저장으로 계속한다.
@@ -141,10 +142,10 @@ async function playRound() {
   };
 
   const result = await battle(state, cfg, hooks);
-  return { result, book, canto };
+  return { result, book, canto, round };
 }
 
-async function finishRound({ result, book, canto }) {
+async function finishRound({ result, book, canto, round }) {
   if (result === 'draw') {
     await modal('무승부', '둘 다 쓰러졌다. 같은 라운드를 다시 한다.', [{ label: '계속', value: true, data: 'fight' }]);
     return;
@@ -163,8 +164,8 @@ async function finishRound({ result, book, canto }) {
   }
 
   const overkill = result === 'overkill_win';
-  const reward = roundReward(canto, { overkill, doubles: book.doubles });
-  meta.enkephalin += reward;
+  const reward = roundReward(canto, round, { overkill, doubles: book.doubles });
+  addEnkephalin(meta, reward);
   const { cantoCleared, ending } = winRound(meta, data, { overkill });
   const added = restock(meta, data.shop, { overkill });
   save();
@@ -174,6 +175,7 @@ async function finishRound({ result, book, canto }) {
   anim.countUp(earned, 0, reward, (n) => `엔케팔린 +${n}`);
   await modal(overkill ? '오버킬 승리' : '승리', [
     earned,
+    el('p', { class: 'note' }, `보유 ${meta.enkephalin}${meta.enkephalin >= MAX_ENKEPHALIN ? ' (최대)' : ''}`),
     el('p', {}, `레벨 ${meta.level}`),
     el('p', {}, `상점에 새 상품 ${added.length}개`),
   ], [{ label: '계속', value: true }]);

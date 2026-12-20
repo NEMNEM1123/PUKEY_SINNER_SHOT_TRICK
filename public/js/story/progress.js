@@ -3,6 +3,11 @@ import { cryptoRng, pickOne } from '../core/rng.js';
 
 export const BASIC_CARDS = ['check', 'double', 'cooloff'];
 export const MAX_LEVEL = 20;
+export const MAX_ENKEPHALIN = 999;
+
+export const addEnkephalin = (meta, amount) => {
+  meta.enkephalin = Math.min(MAX_ENKEPHALIN, meta.enkephalin + amount);
+};
 export const ENDINGS = {
   normal: '정상 귀환',
   spring_out: '태엽 고갈',
@@ -32,7 +37,9 @@ export function newMeta() {
 export function loadMeta(raw) {
   const base = newMeta();
   if (!raw || typeof raw !== 'object') return base;
-  return { ...base, ...raw, story: { ...base.story, ...raw.story }, shop: { ...base.shop, ...raw.shop } };
+  const meta = { ...base, ...raw, story: { ...base.story, ...raw.story }, shop: { ...base.shop, ...raw.shop } };
+  meta.enkephalin = Math.min(MAX_ENKEPHALIN, meta.enkephalin);
+  return meta;
 }
 
 export const xpToNext = (level) => 8 + 2 * level;
@@ -120,8 +127,10 @@ export function drawRule(data, cfg, { canto, round, used = [], exclude = null },
   return pickOne(pool, rng);
 }
 
-export function roundReward(canto, { overkill, doubles = 1 }) {
-  return Math.round((30 + 10 * canto) * (overkill ? 1.5 : 1) * doubles);
+/** 칸토가 오르면 60, 같은 칸토에서 라운드가 오르면 20 씩 더 준다. */
+export function roundReward(canto, round, { overkill, doubles = 1 }) {
+  const base = 120 + 60 * (canto - 1) + 20 * (round - 1);
+  return Math.round(base * (overkill ? 1.5 : 1) * doubles);
 }
 
 /** 라운드 승리 처리. */

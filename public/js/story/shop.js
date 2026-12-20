@@ -1,5 +1,6 @@
 // 상점 입고와 구매 (DESIGN 3.7). DOM 을 쓰지 않는다. shop = data/shop.json
 import { cryptoRng, pickOne } from '../core/rng.js';
+import { addEnkephalin } from './progress.js';
 
 function eligible(meta, shop, id) {
   const item = shop.items[id];
@@ -54,7 +55,7 @@ export function buy(meta, shop, id) {
   meta.enkephalin -= item.price;
   if (onShelf >= 0) meta.shop.shelf.splice(onShelf, 1);
   if (item.kind === 'memo') {
-    meta.enkephalin += 50;
+    addEnkephalin(meta, 50);
     const note = shop.notes.find((n) => !meta.notes.includes(n.id));
     if (note) meta.notes.push(note.id);
     return { ok: true, note };

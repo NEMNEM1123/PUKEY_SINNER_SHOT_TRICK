@@ -9,6 +9,7 @@ const param = () => ({
   exponentialRampToValueAtTime(v, t) { assert.ok(v > 0 && Number.isFinite(v) && t > 0); },
 });
 const node = () => ({ connect: (n) => n, start() {}, stop() {}, frequency: param(), gain: param(), Q: param() });
+// 원본은 사인파와 잡음만 쓴다 (기계음이 나는 사각·톱니파 금지).
 let made = 0;
 globalThis.AudioContext = class {
   currentTime = 0;
@@ -19,6 +20,8 @@ globalThis.AudioContext = class {
   createGain() { return node(); }
   createBiquadFilter() { return node(); }
   createBufferSource() { made++; return node(); }
+  createConvolver() { return node(); }
+  createDynamicsCompressor() { return node(); }
   createBuffer() { return { getChannelData: () => new Float32Array(100) }; }
 };
 
