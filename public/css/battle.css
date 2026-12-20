@@ -31,12 +31,12 @@
 #counter { left: -1%; top: 80%; width: 102%; transform: translateY(-34%); clip-path: inset(33.8% 0 0 0); }
 #counter-fill { position: absolute; left: 0; right: 0; bottom: 0; top: calc(80% + 7.6cqw); background: linear-gradient(#24100b, #100705); }
 #hands { position: absolute; inset: auto 0 0 0; height: 46%; pointer-events: none; z-index: 4; }
-/* 그림은 왼손 한 장: 팔이 왼쪽 끝에서 들어온다. 오른손은 좌우로 뒤집는다. */
-#hands .hand { position: absolute; bottom: 2%; width: min(27%, 74cqh); aspect-ratio: 640 / 287; }
-#hands .left { left: 0; }
-#hands .right { right: 0; }
-#hands .hand-art { height: 100%; filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.55)); }
-#hands .right .hand-art { transform: scaleX(-1); }
+/* 그림은 왼손 한 장: 45도 세워 팔이 아래에서 올라오고, 소매는 화면 밖으로 내려 손 위주로 보인다. 오른손은 좌우로 뒤집는다. */
+#hands .hand { position: absolute; bottom: -5%; width: min(27%, 74cqh); aspect-ratio: 640 / 287; }
+#hands .left { left: 3%; }
+#hands .right { right: 3%; }
+#hands .hand-art { height: 100%; transform: rotate(-45deg); filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.55)); }
+#hands .right .hand-art { transform: scaleX(-1) rotate(-45deg); }
 #hands .hand-art img { height: 100%; width: 100%; object-fit: contain; display: block; }
 
 #vignette { position: absolute; inset: -14px; pointer-events: none; z-index: 5; opacity: 0; transition: opacity 0.6s; box-shadow: inset 0 0 90px 40px rgba(160, 10, 30, 0.85); filter: url(#shake2); animation: throb 1.8s ease-in-out infinite; }
@@ -284,7 +284,9 @@
 
 @media (max-width: 700px) {
   #hands { z-index: 2; }
-  #hands .hand { width: 34%; bottom: 9%; }
+  #hands .hand { width: 34%; bottom: 3%; }
+  #hands .left { left: -4%; }
+  #hands .right { right: -4%; }
 }
 
 /* 배경 그림이 있는 창은 불투명하게: 창을 넘길 때 뒤의 대결 화면이 비치지 않는다. */
