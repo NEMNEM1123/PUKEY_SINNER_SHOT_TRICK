@@ -9,11 +9,11 @@ binding = "ASSETS"
 not_found_handling = "404-page"
 run_worker_first = ["/api/*"]
 
-# 배포 전에: npx wrangler d1 create psst  → 나온 database_id 를 아래에 넣는다 (README 참고).
+# D1: 새 계정에 배포할 때는 npx wrangler d1 create psst 로 만든 id 로 바꾼다 (README 참고).
 [[d1_databases]]
 binding = "DB"
 database_name = "psst"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "59ba7490-6e9f-493c-a611-31e2d16bcb98"
 migrations_dir = "migrations"
 
 # 매칭 대기열과 대결 방 (8단계).
