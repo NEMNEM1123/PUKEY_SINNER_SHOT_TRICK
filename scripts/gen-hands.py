@@ -17,7 +17,7 @@ REPO = Path(__file__).resolve().parent.parent
 
 POSITIVE = (
     "(hand focus:1.3), a single gloved hand, (white cloth glove:1.3), hand resting on a counter, "
-    "side view, thumb on top, fingers gently curled as if holding a small glass, calm relaxed pose, "
+    "side view, thumb on top, (four curled fingers below the thumb:1.3), five fingers, calm relaxed pose, "
     "soft cel shading, soft fabric wrinkles, glove seams, "
     "white shirt cuff, dark red coat cuff, black coat sleeve with one gold button, limbusstyle, "
     "masterpiece, best quality, anime illustration, cel shading, clean bold lineart, "
@@ -35,7 +35,7 @@ def img2img(art: Path, sketch: Path, out: Path, count: int) -> None:
     with sketch.open("rb") as f:
         name = requests.post(f"{COMFY}/upload/image", files={"image": ("psst_hand_sketch.png", f, "image/png")},
                              data={"overwrite": "true"}, timeout=60).json()["name"]
-    levels = (0.55, 0.64, 0.72)
+    levels = (0.45, 0.52, 0.6)
     generate(art, out, count, load=name, denoise=[levels[i % len(levels)] for i in range(count)])
 
 

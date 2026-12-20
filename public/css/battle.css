@@ -31,7 +31,7 @@
 #counter { left: -1%; top: 80%; width: 102%; transform: translateY(-34%); clip-path: inset(33.8% 0 0 0); }
 #counter-fill { position: absolute; left: 0; right: 0; bottom: 0; top: calc(80% + 7.6cqw); background: linear-gradient(#24100b, #100705); }
 #hands { position: absolute; inset: auto 0 0 0; height: 46%; pointer-events: none; z-index: 4; }
-#hands .hand { position: absolute; bottom: -4%; height: 92%; aspect-ratio: 640 / 692; }
+#hands .hand { position: absolute; bottom: -4%; height: 92%; aspect-ratio: 640 / 723; }
 #hands .left { left: 9%; }
 #hands .right { right: 9%; }
 #hands .hand-art { height: 100%; transform: scaleX(-1); filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.55)); }
