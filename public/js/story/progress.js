@@ -191,9 +191,12 @@ export function loseRound(meta) {
     return { gameOver: false };
   }
   if (!meta.endings.includes('spring_out')) meta.endings.push('spring_out');
-  // 성장, 돈, 해금은 모두 지운다. 지금까지의 기록(엔딩, 이긴 상대)만 남는다.
-  const { endings, beaten, overkillClears } = meta;
-  Object.assign(meta, newMeta(), { endings, beaten, overkillClears });
+  // 레벨과 최대 취기만 가져간다. 최대 취기를 올린 상품(인격 조각, 저주받은 태엽)은 산 채로 둔다.
+  // 그 밖에는 모두 지우고, 지금까지의 기록(엔딩, 이긴 상대)만 남는다.
+  const { level, endings, beaten, overkillClears } = meta;
+  const bought = meta.shop.bought.filter((id) => id.startsWith('persona_') || id.startsWith('cursed_'));
+  Object.assign(meta, newMeta(), { level, endings, beaten, overkillClears });
+  meta.shop.bought = bought;
   meta.story.lost = true;
   return { gameOver: true };
 }

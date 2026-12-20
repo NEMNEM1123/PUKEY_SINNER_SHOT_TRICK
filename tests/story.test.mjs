@@ -53,11 +53,15 @@ test('태엽이 없으면 전부 처음부터, 있으면 같은 라운드', () =
   const meta = newMeta();
   meta.enkephalin = 321;
   meta.story.canto = 3;
-  meta.shop.bought = ['wrath_1', 'pouch_1'];
+  meta.level = 2;
+  meta.shop.bought = ['wrath_1', 'pouch_1', 'persona_1', 'cursed_1'];
+  const maxIntox = playerSetup(meta, data).player.maxIntox;
   meta.beaten = ['don_quixote'];
   meta.owner = 'u1';
   assert.equal(loseRound(meta).gameOver, true);
-  assert.deepEqual([meta.story.canto, meta.level, meta.enkephalin, meta.shop.bought.length], [1, 1, 100, 0]);
+  assert.deepEqual([meta.story.canto, meta.level, meta.xp, meta.enkephalin], [1, 2, 0, 100]);
+  assert.deepEqual(meta.shop.bought, ['persona_1', 'cursed_1']);
+  assert.equal(playerSetup(meta, data).player.maxIntox, maxIntox);
   assert.deepEqual([meta.beaten, meta.endings, meta.owner], [['don_quixote'], ['spring_out'], 'u1']);
 
   addXp(meta, 30);

@@ -173,7 +173,7 @@ async function finishRound({ result, book, canto, round, levelBefore, endIntox }
     const { gameOver } = loseRound(meta);
     save();
     if (gameOver) {
-      await modal(`엔딩: ${ENDINGS.spring_out}`, '태엽이 다 풀렸다. 레벨도, 엔케팔린도, 삼킨 잔향도 모두 사라진다. 처음부터 다시 시작한다.', [{ label: '눈을 뜬다', value: true }]);
+      await modal(`엔딩: ${ENDINGS.spring_out}`, '태엽이 다 풀렸다. 레벨과 최대 취기만 남고, 엔케팔린도 삼킨 잔향도 모두 사라진다. 처음부터 다시 시작한다.', [{ label: '눈을 뜬다', value: true }]);
     } else {
       await modal('패배', `태엽을 감아 되돌린다. 남은 태엽 ${springsLeft(meta)}개.`, [{ label: '눈을 뜬다', value: true }]);
     }
