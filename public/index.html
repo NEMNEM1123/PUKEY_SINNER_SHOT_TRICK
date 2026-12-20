@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/battle.css">
 </head>
 <body>
   <img id="title-bg" class="title-bg" alt="">
@@ -19,12 +20,14 @@
     <nav class="menu">
       <a class="menu-link" href="story.html">스토리 모드</a>
       <button type="button" disabled>경쟁 모드 (준비 중)</button>
+      <button type="button" id="account">로그인</button>
     </nav>
     <footer>
       <p>림버스 컴퍼니 <strong>비공식 팬게임</strong> · 비수익</p>
       <p>캐릭터와 세계관의 저작권은 Project Moon에 있습니다. 캐릭터·배경 이미지는 AI 생성입니다.</p>
     </footer>
   </main>
+  <div id="overlay" hidden></div>
   <script type="module" src="js/title.js"></script>
 </body>
 </html>

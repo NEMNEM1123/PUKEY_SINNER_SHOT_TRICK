@@ -8,6 +8,7 @@ import { createRound } from '../core/rules.js';
 import { createMenu } from './menu.js';
 import { restock } from './shop.js';
 import { loadLocal, saveLocal } from './storage.js';
+import { syncSave, queueSync } from '../account.js';
 import {
   ENDINGS, addXp, playerSetup, opponentSetup, opponentForCanto, rerollCost, drawRule, roundReward,
   winRound, loseRound, springsLeft,
@@ -17,8 +18,13 @@ const data = await loadGameData();
 const view = createView(data);
 const scene = createScene(data);
 const battle = createBattle({ data, view, scene });
+// 로그인 상태면 먼저 서버 저장을 받아 온다. 실패해도 이 기기 저장으로 계속한다.
+await syncSave().catch((e) => console.warn('저장 동기화 실패', e.message));
 const meta = loadLocal();
-const save = () => saveLocal(meta);
+const save = () => {
+  saveLocal(meta);
+  queueSync(meta);
+};
 
 let cfg = null;
 const loadOpponent = () => {

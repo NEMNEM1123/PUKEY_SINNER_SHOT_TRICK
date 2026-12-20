@@ -10,9 +10,19 @@
 
 ```
 npm install
+npm run db:local   # 로컬 D1 테이블 만들기
 npm run dev
+npm test
 ```
 
 ## 배포
 
-Cloudflare Workers에 저장소를 연결하면 `main` 푸시 때 자동 배포됩니다 (배포 명령: `npx wrangler deploy`).
+**처음 한 번**은 D1 데이터베이스를 만들어야 합니다. 하지 않으면 배포가 실패합니다.
+
+```
+npx wrangler login
+npx wrangler d1 create psst            # 출력된 database_id 를 wrangler.toml 에 넣고 커밋
+npx wrangler d1 migrations apply psst --remote
+```
+
+그다음 Cloudflare Workers에 저장소를 연결하면 `main` 푸시 때 자동 배포됩니다 (배포 명령: `npx wrangler deploy`).
