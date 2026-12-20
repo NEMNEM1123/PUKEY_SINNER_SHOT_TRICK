@@ -15,7 +15,7 @@ export function el(tag, props = {}, ...children) {
 }
 
 /** 버튼 목록을 띄우고 고른 값을 돌려준다. */
-export function modal(title, body, choices) {
+export function modal(title, body, choices, { background } = {}) {
   const root = $('#overlay');
   return new Promise((resolve) => {
     const close = (value) => {
@@ -27,8 +27,9 @@ export function modal(title, body, choices) {
       title && el('h2', {}, title),
       el('div', { class: 'modal-body' }, ...[body].flat()),
       el('div', { class: 'modal-buttons' },
-        choices.map((c) => el('button', { type: 'button', class: 'btn', disabled: c.disabled, onclick: () => close(c.value) }, c.label))),
+        choices.map((c) => el('button', { type: 'button', class: 'btn', disabled: c.disabled, 'data-choice': c.data, onclick: () => close(c.value) }, c.label))),
     );
+    root.style.backgroundImage = background ? `linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.7)), url("${background}")` : '';
     root.replaceChildren(box);
     root.hidden = false;
   });

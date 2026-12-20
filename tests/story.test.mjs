@@ -1,0 +1,108 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  newMeta, addXp, handMaxFor, springMaxFor, playerSetup, opponentSetup, opponentForCanto, drawRule,
+  winRound, loseRound, rerollCost,
+} from '../public/js/story/progress.js';
+import { restock, buy, cursedOffer } from '../public/js/story/shop.js';
+import { aiPlayCards, aiPick } from '../public/js/story/ai.js';
+import { createRound, startTurn, nextPicker, pickGlasses, drinkAndResolve, pickCount } from '../public/js/core/rules.js';
+
+const load = (name) => JSON.parse(readFileSync(new URL(`../public/data/${name}.json`, import.meta.url)));
+const data = Object.fromEntries(['drinks', 'cards', 'opponents', 'rules', 'shop'].map((n) => [n, load(n)]));
+
+test('레벨 20 까지: 최대 취기 34, 손패 7, 태엽 3', () => {
+  const meta = newMeta();
+  addXp(meta, 100000);
+  assert.equal(meta.level, 20);
+  assert.equal(playerSetup(meta, data).player.maxIntox, 34);
+  assert.equal(handMaxFor(20), 7);
+  assert.deepEqual([2, 3, 6, 10].map(springMaxFor), [0, 1, 2, 3]);
+});
+
+test('상점: 첫 승리에 입고, 색욕·질투 조건, 순서, 구매가 해금에 반영', () => {
+  const meta = newMeta();
+  restock(meta, data.shop, { overkill: false });
+  assert.ok(meta.shop.shelf.length >= 3);
+  for (let i = 0; i < 300; i++) {
+    meta.shop.shelf = [];
+    for (const id of restock(meta, data.shop, { overkill: false })) {
+      assert.ok(!['lust_1', 'envy_1', 'persona_1', 'wrath_2', 'lost_2', 'cursed_1'].includes(id), id);
+    }
+  }
+  meta.enkephalin = 1000;
+  meta.shop.shelf = ['wrath_1', 'lost_1', 'ampoule_req_minus'].map((id) => ({ id, addedAt: 1 }));
+  for (const id of ['wrath_1', 'lost_1', 'ampoule_req_minus']) assert.ok(buy(meta, data.shop, id).ok);
+  const setup = playerSetup(meta, data);
+  assert.ok(setup.pool.includes('wrath'));
+  assert.equal(setup.player.cardMaxLevel.smash, 1);
+  assert.equal(setup.player.cardMaxLevel.check, 2);
+  assert.equal(setup.player.reqBonus, 3);
+  assert.equal(meta.enkephalin, 850);
+});
+
+test('저주받은 태엽은 패배 후에만, 진열대는 8칸', () => {
+  const meta = newMeta();
+  assert.equal(cursedOffer(meta, data.shop), null);
+  meta.story.lost = true;
+  assert.equal(cursedOffer(meta, data.shop), 'cursed_1');
+  for (let i = 0; i < 30; i++) restock(meta, data.shop, { overkill: true });
+  assert.ok(meta.shop.shelf.length <= 8);
+});
+
+test('태엽이 없으면 게임 오버, 성장은 유지', () => {
+  const meta = newMeta();
+  meta.enkephalin = 321;
+  meta.story.canto = 3;
+  assert.equal(loseRound(meta).gameOver, true);
+  assert.equal(meta.story.canto, 1);
+  assert.equal(meta.enkephalin, 321);
+  addXp(meta, 30);
+  assert.ok(springMaxFor(meta.level) >= 1);
+  assert.equal(loseRound(meta).gameOver, false);
+});
+
+test('칸토 1~6 을 모두 이기면 엔딩, 저주받은 태엽 3개면 나쁜 엔딩', () => {
+  for (const [bought, ending] of [[[], 'normal'], [['cursed_1', 'cursed_2', 'cursed_3'], 'clockwork']]) {
+    const meta = newMeta();
+    meta.shop.bought = bought;
+    let last;
+    for (let i = 0; i < 18; i++) last = winRound(meta, data, { overkill: false });
+    assert.equal(last.ending, ending);
+    assert.equal(meta.beaten.length, 6);
+  }
+});
+
+test('교체 비용과 규칙 풀', () => {
+  assert.deepEqual([rerollCost(0), rerollCost(1), rerollCost(1, true)], [10, 20, 40]);
+  const cfg = data.opponents.faust;
+  for (let i = 0; i < 200; i++) assert.notEqual(drawRule(data, cfg, { canto: 6, round: 2 }), 'calculated_conclusion');
+});
+
+test('모든 상대 × 모든 규칙으로 AI 대 AI 라운드가 끝난다', () => {
+  for (let canto = 1; canto <= 6; canto++) {
+    const id = opponentForCanto(data, canto);
+    const cfg = data.opponents[id];
+    for (const rule of Object.keys(data.rules.list)) {
+      const meta = newMeta();
+      addXp(meta, 100000);
+      meta.shop.bought = Object.keys(data.shop.items).filter((i) => !i.startsWith('cursed'));
+      const setup = playerSetup(meta, data);
+      const state = createRound({ player: setup.player, opponent: opponentSetup(data, id, 3), pool: setup.pool });
+      while (!state.result) {
+        startTurn(state, data, { rules: [rule] });
+        aiPlayCards(state, data, 'opponent', cfg.ai);
+        aiPlayCards(state, data, 'player', cfg.ai);
+        while (nextPicker(state)) {
+          const who = nextPicker(state);
+          const chosen = aiPick(state, who, cfg.ai);
+          assert.equal(chosen.length, pickCount(state, who));
+          pickGlasses(state, who, chosen);
+        }
+        drinkAndResolve(state);
+        assert.ok(state.turnNumber < 3000, `${id} ${rule} 라운드가 끝나지 않음`);
+      }
+    }
+  }
+});

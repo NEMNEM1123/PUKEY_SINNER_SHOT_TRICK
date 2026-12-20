@@ -1,35 +1,190 @@
-// 3단계: 칸토 1 (돈키호테) 3라운드.
-import { modal } from '../ui/dom.js';
+// 스토리 모드: 휴식 메뉴 → 라운드 → 결과 → 저장.
+import { $, el, modal } from '../ui/dom.js';
 import { loadGameData } from '../ui/data.js';
 import { createView } from '../ui/view.js';
 import { createScene } from '../ui/scene.js';
 import { createBattle } from '../ui/battle.js';
 import { createRound } from '../core/rules.js';
+import { createMenu } from './menu.js';
+import { restock } from './shop.js';
+import { loadLocal, saveLocal } from './storage.js';
+import {
+  ENDINGS, addXp, playerSetup, opponentSetup, opponentForCanto, rerollCost, drawRule, roundReward,
+  winRound, loseRound, springsLeft,
+} from './progress.js';
 
 const data = await loadGameData();
 const view = createView(data);
 const scene = createScene(data);
 const battle = createBattle({ data, view, scene });
-const cfg = { id: 'don_quixote', ...data.opponents.don_quixote };
+const meta = loadLocal();
+const save = () => saveLocal(meta);
 
-scene.setBackground('bg_bar');
-scene.setOpponent(cfg.id);
+let cfg = null;
+const loadOpponent = () => {
+  const id = opponentForCanto(data, meta.story.canto);
+  cfg = { id, ...data.opponents[id] };
+};
+const menu = createMenu({ data, meta, save, say: (key) => scene.line?.(key) ?? '…' });
 
-await modal('칸토 1. 돈키호테', '3라운드를 모두 이기면 클리어.', [{ label: '대결한다', value: true }]);
+function renderStatus(rules = []) {
+  const img = (id) => el('img', { src: data.assets[id], alt: '' });
+  const springs = springsLeft(meta);
+  $('#status').replaceChildren(...[
+    el('div', { class: 'panel' }, img('enkephalin'), el('b', {}, meta.enkephalin)),
+    springs > 0 && el('div', { class: 'panel' }, Array.from({ length: springs }, () => img('clock_spring'))),
+    ...rules.map((id) => el('div', { class: 'panel rule' },
+      el('b', {}, data.rules.list[id].name), el('small', {}, data.rules.list[id].desc))),
+  ].filter(Boolean));
+}
 
-let round = 1;
-while (round <= 3) {
-  const state = createRound({
-    player: { maxIntox: 15, handMax: 2 },
-    opponent: { id: cfg.id, max: cfg.max[round - 1], handMax: cfg.handMax },
-  });
-  const result = await battle(state, cfg);
-  if (result === 'win' || result === 'overkill_win') {
-    await modal(`라운드 ${round} 승리`, result === 'overkill_win' ? '오버킬!' : '', [{ label: '계속', value: true }]);
-    round += 1;
-  } else {
-    await modal(result === 'draw' ? '무승부' : '패배', '같은 라운드를 다시 합니다.', [{ label: '재도전', value: true }]);
+async function playRound() {
+  const { canto, round, talked } = meta.story;
+  const setup = playerSetup(meta, data);
+  const state = createRound({ player: setup.player, opponent: opponentSetup(data, cfg.id, round), pool: setup.pool });
+  if (talked) {
+    state.player.intox = 1;
+    state.opponent.intox = 1;
+  }
+
+  const book = { drinks: 0, pending: null, used: [], doubles: setup.rewardDouble ? 2 : 1, ruleDoubled: new Set() };
+  let free = setup.freeRerollsPerTurn;
+  let bonus = setup.bonusRerolls;
+  let paid = 0;
+  const stakes = () => state.turn?.rules.includes('raise_stakes');
+
+  const hooks = {
+    render: () => renderStatus(state.turn?.rules ?? []),
+
+    async beforeTurn() {
+      free = setup.freeRerollsPerTurn;
+      paid = 0;
+      let rule = book.pending;
+      book.pending = null;
+      if (!rule) return {};
+      await scene.rule?.(rule);
+      const info = data.rules.list[rule];
+      const swap = await modal(`전용 규칙: ${info.name}`, el('p', {}, info.desc), [
+        { label: '받아들인다', value: false, data: 'fight' },
+        { label: `교체 (엔케팔린 ${data.rules.swapCost})`, value: true, disabled: meta.enkephalin < data.rules.swapCost },
+      ]);
+      if (swap) {
+        meta.enkephalin -= data.rules.swapCost;
+        rule = drawRule(data, cfg, { canto, round, used: book.used, exclude: rule });
+        save();
+        view.log(`규칙을 교체했다: ${data.rules.list[rule].name}`);
+        await scene.rule?.(rule);
+      }
+      book.used.push(rule);
+      if ((rule === 'double_rule' || rule === 'raise_stakes') && !book.ruleDoubled.has(rule)) {
+        book.ruleDoubled.add(rule);
+        book.doubles *= 2;
+      }
+      view.log(`규칙 발동: ${data.rules.list[rule].name}`);
+      return { rules: [rule] };
+    },
+
+    reroll: {
+      label: () => (free > 0 ? `술 교체 (무료 ${free})` : bonus > 0 ? `술 교체 (앰플 ${bonus})` : `술 교체 (${rerollCost(paid, stakes())})`),
+      can: () => free > 0 || bonus > 0 || meta.enkephalin >= rerollCost(paid, stakes()),
+      pay() {
+        if (free > 0) free -= 1;
+        else if (bonus > 0) bonus -= 1;
+        else {
+          meta.enkephalin -= rerollCost(paid, stakes());
+          paid += 1;
+          save();
+        }
+      },
+    },
+
+    canPay: () => !state.turn.rules.includes('toll') || meta.enkephalin >= data.rules.tollCost,
+    payCard() {
+      if (state.turn.rules.includes('toll')) {
+        meta.enkephalin -= data.rules.tollCost;
+        save();
+      }
+    },
+
+    async afterTurn(info) {
+      const drank = info.drunk.player.reduce((s, g) => s + Math.max(0, g.abv), 0);
+      if (addXp(meta, drank)) view.log(`레벨 업! Lv.${meta.level} (다음 라운드부터 적용)`);
+      save();
+      book.drinks += info.drunk.opponent.length;
+      if (book.drinks >= data.rules.drinksPerRule && !state.result) {
+        book.drinks -= data.rules.drinksPerRule;
+        book.pending = drawRule(data, cfg, { canto, round, used: book.used });
+      }
+      await scene.afterTurn?.(info, state);
+    },
+  };
+
+  const result = await battle(state, cfg, hooks);
+  return { result, book, canto };
+}
+
+async function finishRound({ result, book, canto }) {
+  if (result === 'draw') {
+    await modal('무승부', '둘 다 쓰러졌다. 같은 라운드를 다시 한다.', [{ label: '계속', value: true, data: 'fight' }]);
+    return;
+  }
+  // 한 라운드 효과는 라운드가 끝나면 사라진다.
+  meta.shop.pendingOneRound = [];
+  if (result !== 'win' && result !== 'overkill_win') {
+    const { gameOver } = loseRound(meta);
+    save();
+    if (gameOver) {
+      await modal(`엔딩: ${ENDINGS.spring_out}`, '태엽이 다 풀렸다. 레벨과 엔케팔린, 해금은 남는다. 칸토 1부터 다시 시작한다.', [{ label: '눈을 뜬다', value: true }]);
+    } else {
+      await modal('패배', `태엽을 감아 되돌린다. 남은 태엽 ${springsLeft(meta)}개.`, [{ label: '눈을 뜬다', value: true }]);
+    }
+    return;
+  }
+
+  const overkill = result === 'overkill_win';
+  const reward = roundReward(canto, { overkill, doubles: book.doubles });
+  meta.enkephalin += reward;
+  const { cantoCleared, ending } = winRound(meta, data, { overkill });
+  const added = restock(meta, data.shop, { overkill });
+  save();
+
+  await modal(overkill ? '오버킬 승리' : '승리', [
+    el('p', {}, `엔케팔린 +${reward}`),
+    el('p', {}, `레벨 ${meta.level}`),
+    el('p', {}, `상점에 새 상품 ${added.length}개`),
+  ], [{ label: '계속', value: true }]);
+
+  if (cantoCleared) {
+    await scene.clear?.();
+    await modal(`칸토 ${canto} 클리어`, [
+      el('img', { class: 'bough', src: data.assets.golden_bough, alt: '' }),
+      el('p', {}, scene.line?.('clear') ?? ''),
+      el('p', {}, '황금가지 조각을 얻었다.'),
+    ], [{ label: '계속', value: true }]);
+  }
+  if (ending) {
+    await modal(`엔딩: ${ENDINGS[ending]}`, ending === 'clockwork'
+      ? '조각은 모였지만, 시계 속에서 저주받은 태엽이 멋대로 감기기 시작한다.'
+      : '여섯 개의 황금가지 조각을 모아 메피스토펠레스호로 돌아간다.', [{ label: '처음부터', value: true }]);
   }
 }
-await modal('칸토 1 클리어', '돈키호테를 이겼습니다!', [{ label: '타이틀로', value: true }]);
-location.href = 'index.html';
+
+if (!meta.updatedAt) {
+  await modal('술집 “림보”', [
+    el('p', {}, '메피스토펠레스호가 뒷골목의 무허가 술집 “림보” 앞에 멈춘다.'),
+    el('p', {}, '황금주의 향을 맡은 수감자들이 하나둘 취해버렸다. 저마다 “술 대결에서 나를 이기면 조각을 넘기겠다”며 잔을 내민다.'),
+    el('p', {}, '(째깍, 째깍)'),
+  ], [{ label: '들어간다', value: true }], { background: data.assets.bg_title });
+  save();
+}
+
+for (;;) {
+  loadOpponent();
+  scene.setBackground('bg_bar');
+  scene.setOpponent(cfg.id);
+  renderStatus();
+  await menu(cfg.name);
+  await scene.intro?.(meta.story.round === 1);
+  view.clearLog();
+  await finishRound(await playRound());
+}

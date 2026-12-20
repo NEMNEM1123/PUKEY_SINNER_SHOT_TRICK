@@ -1,0 +1,591 @@
+{
+ "shelfMax": 8,
+ "memoChance": 0.2,
+ "items": {
+  "wrath_1": {
+   "name": "분노의 잔향 Ⅰ",
+   "price": 50,
+   "icon": "sin_wrath",
+   "tier": "Ⅰ",
+   "kind": "sin",
+   "sin": "wrath",
+   "step": 1,
+   "desc": "분노의 진을(를) 술 후보에 추가. 마시면 ‘잔 깨기’ 카드"
+  },
+  "wrath_2": {
+   "name": "분노의 잔향 Ⅱ",
+   "price": 50,
+   "icon": "sin_wrath",
+   "tier": "Ⅱ",
+   "kind": "sin",
+   "sin": "wrath",
+   "step": 2,
+   "desc": "‘잔 깨기’ Lv.2 해금",
+   "requires": "wrath_1"
+  },
+  "wrath_3": {
+   "name": "분노의 잔향 Ⅲ",
+   "price": 50,
+   "icon": "sin_wrath",
+   "tier": "Ⅲ",
+   "kind": "sin",
+   "sin": "wrath",
+   "step": 3,
+   "desc": "‘잔 깨기’ Lv.3 해금",
+   "requires": "wrath_2"
+  },
+  "wrath_4": {
+   "name": "분노의 잔향 Ⅳ",
+   "price": 50,
+   "icon": "sin_wrath",
+   "tier": "Ⅳ",
+   "kind": "sin",
+   "sin": "wrath",
+   "step": 4,
+   "desc": "‘잔 깨기’ MAX 해금",
+   "requires": "wrath_3"
+  },
+  "wrath_5": {
+   "name": "분노의 잔향 Ⅴ",
+   "price": 50,
+   "icon": "sin_wrath",
+   "tier": "Ⅴ",
+   "kind": "sin",
+   "sin": "wrath",
+   "step": 5,
+   "desc": "다음 라운드 한정, 분노의 진 등장률 증가",
+   "requires": "wrath_4",
+   "repeatable": true,
+   "oneRound": true
+  },
+  "lust_1": {
+   "name": "색욕의 잔향 Ⅰ",
+   "price": 50,
+   "icon": "sin_lust",
+   "tier": "Ⅰ",
+   "kind": "sin",
+   "sin": "lust",
+   "step": 1,
+   "desc": "색욕의 리큐어을(를) 술 후보에 추가. 마시면 ‘입맞춤 떠넘기기’ 카드",
+   "needsOverkill": 1
+  },
+  "lust_2": {
+   "name": "색욕의 잔향 Ⅱ",
+   "price": 50,
+   "icon": "sin_lust",
+   "tier": "Ⅱ",
+   "kind": "sin",
+   "sin": "lust",
+   "step": 2,
+   "desc": "‘입맞춤 떠넘기기’ Lv.2 해금",
+   "requires": "lust_1"
+  },
+  "lust_3": {
+   "name": "색욕의 잔향 Ⅲ",
+   "price": 50,
+   "icon": "sin_lust",
+   "tier": "Ⅲ",
+   "kind": "sin",
+   "sin": "lust",
+   "step": 3,
+   "desc": "‘입맞춤 떠넘기기’ Lv.3 해금",
+   "requires": "lust_2"
+  },
+  "lust_4": {
+   "name": "색욕의 잔향 Ⅳ",
+   "price": 50,
+   "icon": "sin_lust",
+   "tier": "Ⅳ",
+   "kind": "sin",
+   "sin": "lust",
+   "step": 4,
+   "desc": "‘입맞춤 떠넘기기’ MAX 해금",
+   "requires": "lust_3"
+  },
+  "lust_5": {
+   "name": "색욕의 잔향 Ⅴ",
+   "price": 50,
+   "icon": "sin_lust",
+   "tier": "Ⅴ",
+   "kind": "sin",
+   "sin": "lust",
+   "step": 5,
+   "desc": "다음 라운드 한정, 색욕의 리큐어 등장률 증가",
+   "requires": "lust_4",
+   "repeatable": true,
+   "oneRound": true
+  },
+  "sloth_1": {
+   "name": "나태의 잔향 Ⅰ",
+   "price": 50,
+   "icon": "sin_sloth",
+   "tier": "Ⅰ",
+   "kind": "sin",
+   "sin": "sloth",
+   "step": 1,
+   "desc": "나태의 꿀술을(를) 술 후보에 추가. 마시면 ‘착란의 종’ 카드"
+  },
+  "sloth_2": {
+   "name": "나태의 잔향 Ⅱ",
+   "price": 50,
+   "icon": "sin_sloth",
+   "tier": "Ⅱ",
+   "kind": "sin",
+   "sin": "sloth",
+   "step": 2,
+   "desc": "‘착란의 종’ Lv.2 해금",
+   "requires": "sloth_1"
+  },
+  "sloth_3": {
+   "name": "나태의 잔향 Ⅲ",
+   "price": 50,
+   "icon": "sin_sloth",
+   "tier": "Ⅲ",
+   "kind": "sin",
+   "sin": "sloth",
+   "step": 3,
+   "desc": "‘착란의 종’ Lv.3 해금",
+   "requires": "sloth_2"
+  },
+  "sloth_4": {
+   "name": "나태의 잔향 Ⅳ",
+   "price": 50,
+   "icon": "sin_sloth",
+   "tier": "Ⅳ",
+   "kind": "sin",
+   "sin": "sloth",
+   "step": 4,
+   "desc": "‘착란의 종’ MAX 해금",
+   "requires": "sloth_3"
+  },
+  "sloth_5": {
+   "name": "나태의 잔향 Ⅴ",
+   "price": 50,
+   "icon": "sin_sloth",
+   "tier": "Ⅴ",
+   "kind": "sin",
+   "sin": "sloth",
+   "step": 5,
+   "desc": "다음 라운드 한정, 나태의 꿀술 등장률 증가",
+   "requires": "sloth_4",
+   "repeatable": true,
+   "oneRound": true
+  },
+  "gluttony_1": {
+   "name": "탐식의 잔향 Ⅰ",
+   "price": 50,
+   "icon": "sin_gluttony",
+   "tier": "Ⅰ",
+   "kind": "sin",
+   "sin": "gluttony",
+   "step": 1,
+   "desc": "탐식의 버번을(를) 술 후보에 추가. 마시면 ‘도핑’ 카드"
+  },
+  "gluttony_2": {
+   "name": "탐식의 잔향 Ⅱ",
+   "price": 50,
+   "icon": "sin_gluttony",
+   "tier": "Ⅱ",
+   "kind": "sin",
+   "sin": "gluttony",
+   "step": 2,
+   "desc": "‘도핑’ Lv.2 해금",
+   "requires": "gluttony_1"
+  },
+  "gluttony_3": {
+   "name": "탐식의 잔향 Ⅲ",
+   "price": 50,
+   "icon": "sin_gluttony",
+   "tier": "Ⅲ",
+   "kind": "sin",
+   "sin": "gluttony",
+   "step": 3,
+   "desc": "‘도핑’ Lv.3 해금",
+   "requires": "gluttony_2"
+  },
+  "gluttony_4": {
+   "name": "탐식의 잔향 Ⅳ",
+   "price": 50,
+   "icon": "sin_gluttony",
+   "tier": "Ⅳ",
+   "kind": "sin",
+   "sin": "gluttony",
+   "step": 4,
+   "desc": "‘도핑’ MAX 해금",
+   "requires": "gluttony_3"
+  },
+  "gluttony_5": {
+   "name": "탐식의 잔향 Ⅴ",
+   "price": 50,
+   "icon": "sin_gluttony",
+   "tier": "Ⅴ",
+   "kind": "sin",
+   "sin": "gluttony",
+   "step": 5,
+   "desc": "다음 라운드 한정, 탐식의 버번 등장률 증가",
+   "requires": "gluttony_4",
+   "repeatable": true,
+   "oneRound": true
+  },
+  "gloom_1": {
+   "name": "우울의 잔향 Ⅰ",
+   "price": 50,
+   "icon": "sin_gloom",
+   "tier": "Ⅰ",
+   "kind": "sin",
+   "sin": "gloom",
+   "step": 1,
+   "desc": "우울의 압생트을(를) 술 후보에 추가. 마시면 ‘천국지옥’ 카드"
+  },
+  "gloom_2": {
+   "name": "우울의 잔향 Ⅱ",
+   "price": 50,
+   "icon": "sin_gloom",
+   "tier": "Ⅱ",
+   "kind": "sin",
+   "sin": "gloom",
+   "step": 2,
+   "desc": "‘천국지옥’ Lv.2 해금",
+   "requires": "gloom_1"
+  },
+  "gloom_3": {
+   "name": "우울의 잔향 Ⅲ",
+   "price": 50,
+   "icon": "sin_gloom",
+   "tier": "Ⅲ",
+   "kind": "sin",
+   "sin": "gloom",
+   "step": 3,
+   "desc": "‘천국지옥’ Lv.3 해금",
+   "requires": "gloom_2"
+  },
+  "gloom_4": {
+   "name": "우울의 잔향 Ⅳ",
+   "price": 50,
+   "icon": "sin_gloom",
+   "tier": "Ⅳ",
+   "kind": "sin",
+   "sin": "gloom",
+   "step": 4,
+   "desc": "‘천국지옥’ MAX 해금",
+   "requires": "gloom_3"
+  },
+  "gloom_5": {
+   "name": "우울의 잔향 Ⅴ",
+   "price": 50,
+   "icon": "sin_gloom",
+   "tier": "Ⅴ",
+   "kind": "sin",
+   "sin": "gloom",
+   "step": 5,
+   "desc": "다음 라운드 한정, 우울의 압생트 등장률 증가",
+   "requires": "gloom_4",
+   "repeatable": true,
+   "oneRound": true
+  },
+  "pride_1": {
+   "name": "오만의 잔향 Ⅰ",
+   "price": 50,
+   "icon": "sin_pride",
+   "tier": "Ⅰ",
+   "kind": "sin",
+   "sin": "pride",
+   "step": 1,
+   "desc": "오만의 보드카을(를) 술 후보에 추가. 마시면 ‘황금가지의 축복’ 카드"
+  },
+  "pride_2": {
+   "name": "오만의 잔향 Ⅱ",
+   "price": 50,
+   "icon": "sin_pride",
+   "tier": "Ⅱ",
+   "kind": "sin",
+   "sin": "pride",
+   "step": 2,
+   "desc": "‘황금가지의 축복’ Lv.2 해금",
+   "requires": "pride_1"
+  },
+  "pride_3": {
+   "name": "오만의 잔향 Ⅲ",
+   "price": 50,
+   "icon": "sin_pride",
+   "tier": "Ⅲ",
+   "kind": "sin",
+   "sin": "pride",
+   "step": 3,
+   "desc": "‘황금가지의 축복’ Lv.3 해금",
+   "requires": "pride_2"
+  },
+  "pride_4": {
+   "name": "오만의 잔향 Ⅳ",
+   "price": 50,
+   "icon": "sin_pride",
+   "tier": "Ⅳ",
+   "kind": "sin",
+   "sin": "pride",
+   "step": 4,
+   "desc": "‘황금가지의 축복’ MAX 해금",
+   "requires": "pride_3"
+  },
+  "pride_5": {
+   "name": "오만의 잔향 Ⅴ",
+   "price": 50,
+   "icon": "sin_pride",
+   "tier": "Ⅴ",
+   "kind": "sin",
+   "sin": "pride",
+   "step": 5,
+   "desc": "다음 라운드 한정, 오만의 보드카 등장률 증가",
+   "requires": "pride_4",
+   "repeatable": true,
+   "oneRound": true
+  },
+  "envy_1": {
+   "name": "질투의 잔향 Ⅰ",
+   "price": 50,
+   "icon": "sin_envy",
+   "tier": "Ⅰ",
+   "kind": "sin",
+   "sin": "envy",
+   "step": 1,
+   "desc": "질투의 아쿠아비트을(를) 술 후보에 추가. 마시면 ‘리셋 샷’ 카드",
+   "needsSins": 4
+  },
+  "envy_2": {
+   "name": "질투의 잔향 Ⅱ",
+   "price": 50,
+   "icon": "sin_envy",
+   "tier": "Ⅱ",
+   "kind": "sin",
+   "sin": "envy",
+   "step": 2,
+   "desc": "‘리셋 샷’ Lv.2 해금",
+   "requires": "envy_1"
+  },
+  "envy_3": {
+   "name": "질투의 잔향 Ⅲ",
+   "price": 50,
+   "icon": "sin_envy",
+   "tier": "Ⅲ",
+   "kind": "sin",
+   "sin": "envy",
+   "step": 3,
+   "desc": "‘리셋 샷’ Lv.3 해금",
+   "requires": "envy_2"
+  },
+  "envy_4": {
+   "name": "질투의 잔향 Ⅳ",
+   "price": 50,
+   "icon": "sin_envy",
+   "tier": "Ⅳ",
+   "kind": "sin",
+   "sin": "envy",
+   "step": 4,
+   "desc": "‘리셋 샷’ MAX 해금",
+   "requires": "envy_3"
+  },
+  "envy_5": {
+   "name": "질투의 잔향 Ⅴ",
+   "price": 50,
+   "icon": "sin_envy",
+   "tier": "Ⅴ",
+   "kind": "sin",
+   "sin": "envy",
+   "step": 5,
+   "desc": "다음 라운드 한정, 질투의 아쿠아비트 등장률 증가",
+   "requires": "envy_4",
+   "repeatable": true,
+   "oneRound": true
+  },
+  "lost_1": {
+   "name": "길 잃은 잔향 Ⅰ",
+   "price": 50,
+   "icon": "sin_lost",
+   "tier": "Ⅰ",
+   "kind": "lost",
+   "desc": "확인·두 잔·쿨다운 Lv.2 해금"
+  },
+  "lost_2": {
+   "name": "길 잃은 잔향 Ⅱ",
+   "price": 50,
+   "icon": "sin_lost",
+   "tier": "Ⅱ",
+   "kind": "lost",
+   "desc": "확인·두 잔·쿨다운 Lv.3 해금",
+   "requires": "lost_1"
+  },
+  "lost_3": {
+   "name": "길 잃은 잔향 Ⅲ",
+   "price": 50,
+   "icon": "sin_lost",
+   "tier": "Ⅲ",
+   "kind": "lost",
+   "desc": "확인·두 잔·쿨다운 MAX 해금",
+   "requires": "lost_2"
+  },
+  "persona_1": {
+   "name": "인격 조각",
+   "price": 50,
+   "icon": "persona_shard",
+   "kind": "persona",
+   "desc": "최대 취기 +5 (영구)",
+   "minCanto": 2
+  },
+  "persona_2": {
+   "name": "인격 조각",
+   "price": 50,
+   "icon": "persona_shard",
+   "kind": "persona",
+   "desc": "최대 취기 +5 (영구)",
+   "minCanto": 2
+  },
+  "persona_3": {
+   "name": "인격 조각",
+   "price": 50,
+   "icon": "persona_shard",
+   "kind": "persona",
+   "desc": "최대 취기 +5 (영구)",
+   "minCanto": 2
+  },
+  "persona_4": {
+   "name": "인격 조각",
+   "price": 50,
+   "icon": "persona_shard",
+   "kind": "persona",
+   "desc": "최대 취기 +5 (영구)",
+   "minCanto": 2
+  },
+  "persona_5": {
+   "name": "인격 조각",
+   "price": 50,
+   "icon": "persona_shard",
+   "kind": "persona",
+   "desc": "최대 취기 +5 (영구)",
+   "minCanto": 2
+  },
+  "persona_6": {
+   "name": "인격 조각",
+   "price": 50,
+   "icon": "persona_shard",
+   "kind": "persona",
+   "desc": "최대 취기 +5 (영구)",
+   "minCanto": 2
+  },
+  "persona_7": {
+   "name": "인격 조각",
+   "price": 50,
+   "icon": "persona_shard",
+   "kind": "persona",
+   "desc": "최대 취기 +5 (영구)",
+   "minCanto": 2
+  },
+  "ampoule_start_card": {
+   "name": "시작 손패 앰플",
+   "price": 50,
+   "icon": "round_ampoule",
+   "kind": "ampoule",
+   "desc": "다음 라운드 시작 손패 +1",
+   "color": "--sin-gluttony",
+   "repeatable": true,
+   "oneRound": true
+  },
+  "ampoule_req_minus": {
+   "name": "집중 앰플",
+   "price": 50,
+   "icon": "round_ampoule",
+   "kind": "ampoule",
+   "desc": "다음 라운드 카드 필요 취기 −3",
+   "color": "--sin-gloom",
+   "repeatable": true,
+   "oneRound": true
+  },
+  "ampoule_reward_double": {
+   "name": "성과급 앰플",
+   "price": 50,
+   "icon": "round_ampoule",
+   "kind": "ampoule",
+   "desc": "다음 라운드 승리 보상 2배",
+   "color": "--gold",
+   "repeatable": true,
+   "oneRound": true
+  },
+  "ampoule_free_reroll": {
+   "name": "교환 앰플",
+   "price": 50,
+   "icon": "round_ampoule",
+   "kind": "ampoule",
+   "desc": "다음 라운드 술 교체 무료 2회",
+   "color": "--sin-envy",
+   "repeatable": true,
+   "oneRound": true
+  },
+  "cursed_1": {
+   "name": "저주받은 태엽 Ⅰ",
+   "price": 10,
+   "icon": "cursed_spring",
+   "tier": "Ⅰ",
+   "kind": "cursed",
+   "bonus": 5,
+   "desc": "최대 취기 +5, 매 턴 술 교체 1회 추가 무료"
+  },
+  "cursed_2": {
+   "name": "저주받은 태엽 Ⅱ",
+   "price": 10,
+   "icon": "cursed_spring",
+   "tier": "Ⅱ",
+   "kind": "cursed",
+   "bonus": 8,
+   "desc": "최대 취기 +8, 매 턴 술 교체 1회 추가 무료",
+   "requires": "cursed_1"
+  },
+  "cursed_3": {
+   "name": "저주받은 태엽 Ⅲ",
+   "price": 10,
+   "icon": "cursed_spring",
+   "tier": "Ⅲ",
+   "kind": "cursed",
+   "bonus": 12,
+   "desc": "최대 취기 +12, 매 턴 술 교체 1회 추가 무료",
+   "requires": "cursed_2"
+  },
+  "virgil_memo": {
+   "name": "베르길리우스의 메모",
+   "price": 0,
+   "icon": "memo",
+   "kind": "memo",
+   "desc": "엔케팔린 50 + 쪽지 1장",
+   "repeatable": true
+  }
+ },
+ "notes": [
+  {
+   "id": "virgil_01",
+   "title": "베르길리우스의 메모 1",
+   "text": "(쪽지 내용 미정)"
+  },
+  {
+   "id": "virgil_02",
+   "title": "베르길리우스의 메모 2",
+   "text": "(쪽지 내용 미정)"
+  },
+  {
+   "id": "virgil_03",
+   "title": "베르길리우스의 메모 3",
+   "text": "(쪽지 내용 미정)"
+  },
+  {
+   "id": "virgil_04",
+   "title": "베르길리우스의 메모 4",
+   "text": "(쪽지 내용 미정)"
+  },
+  {
+   "id": "virgil_05",
+   "title": "베르길리우스의 메모 5",
+   "text": "(쪽지 내용 미정)"
+  },
+  {
+   "id": "virgil_06",
+   "title": "베르길리우스의 메모 6",
+   "text": "(쪽지 내용 미정)"
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+  "common": [
+    "double_rule",
+    "water_add",
+    "spirit_add",
+    "chaos"
+  ],
+  "swapCost": 20,
+  "tollCost": 10,
+  "drinksPerRule": 3,
+  "list": {
+    "double_rule": {
+      "name": "더블",
+      "desc": "이번 턴 도수 2배, 이번 라운드 보상 2배"
+    },
+    "water_add": {
+      "name": "해장수 추가",
+      "desc": "병 하나가 해장수가 된다"
+    },
+    "spirit_add": {
+      "name": "원액 추가",
+      "desc": "병 하나가 원액이 된다"
+    },
+    "chaos": {
+      "name": "카오스",
+      "desc": "손패가 무작위로 바뀐다"
+    },
+    "justice_charge": {
+      "name": "정의의 돌격",
+      "desc": "상대가 먼저 잔을 고른다",
+      "line": 0
+    },
+    "chivalry": {
+      "name": "기사도",
+      "desc": "양쪽 모두 카드를 1장만 쓸 수 있다",
+      "line": 1
+    },
+    "raise_stakes": {
+      "name": "판돈 올리기",
+      "desc": "라운드 보상 2배, 술 교체 비용 2배",
+      "line": 0
+    },
+    "all_in": {
+      "name": "올인",
+      "desc": "도수 5 이상의 술만 나온다",
+      "line": 1
+    },
+    "harpoon": {
+      "name": "작살",
+      "desc": "손패 1장이 묶인다",
+      "line": 0
+    },
+    "white_whale": {
+      "name": "흰 고래",
+      "desc": "세 잔 중 하나는 원액",
+      "line": 1
+    },
+    "family_honor": {
+      "name": "가문의 체면",
+      "desc": "카드 필요 취기 +15",
+      "line": 0
+    },
+    "toll": {
+      "name": "세가의 셈법",
+      "desc": "카드를 쓸 때마다 엔케팔린 10",
+      "line": 1
+    },
+    "siege": {
+      "name": "포위망",
+      "desc": "잔 하나가 봉쇄된다 (단테만)",
+      "line": 0
+    },
+    "retreat": {
+      "name": "전술적 후퇴",
+      "desc": "오티스 취기 −5 (라운드당 1회)",
+      "line": 1
+    },
+    "faust_knows": {
+      "name": "파우스트는 알고 있습니다",
+      "desc": "파우스트가 잔 내용을 모두 안다",
+      "line": 0
+    },
+    "calculated_conclusion": {
+      "name": "계산된 결론",
+      "desc": "오버킬로만 쓰러뜨릴 수 있다 (라운드 끝까지)",
+      "line": 1
+    }
+  }
+}
