@@ -17,7 +17,7 @@ export function createScene(data) {
   const wrap = $('#opp');
   const dialog = $('#dialog');
   $('#counter').src = data.assets.fg_counter;
-  $('#hands').innerHTML = handsMarkup();
+  $('#hands').innerHTML = handsMarkup(data.assets.hand_glove);
   document.body.classList.toggle('fx-off', !fxOn);
 
   const fxButton = $('#fx-toggle');

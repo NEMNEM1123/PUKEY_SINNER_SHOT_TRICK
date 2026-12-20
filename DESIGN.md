@@ -708,7 +708,7 @@ export function effectiveLevel(card, unlockedMax, intox, extraReq = 0) {
 | 2 | 상대 캐릭터 | `sprites/<id>/<id>_<상태>.webp`, 화면 가운데, 머리 기준점(`sprites.json`의 `anchor`)으로 정렬 |
 | 3 | 바 카운터 | `backgrounds/fg_counter.webp`, 화면 아래쪽 가로 전체. 캐릭터 허리 아래를 가린다 |
 | 4 | 술병·샷잔 | `bottles/bottle_<술 id>.webp` (술 공개 단계), `bottles/glass_shot.webp` × 3 (붓기 이후), `glass_broken.webp` (잔 깨기) |
-| 5 | 단테의 손 | SVG로 그린 검은 코트 소매 + 흰 장갑 (에셋 없음). 마실 때 잔을 함께 들어 올린다 |
+| 5 | 단테의 손 | 검은 코트 소매 + 흰 장갑 그림 (`hand_glove`, `scripts/gen-hands.py` 로 생성). 마실 때 잔을 함께 들어 올린다 |
 | 6 | UI | 점수판, 손패 카드, 대사창, 버튼 (CSS, 6.5) |
 | 7 | 화면 효과 | 취기 일렁임, 흰 테두리 번쩍임 (6.4) |
 

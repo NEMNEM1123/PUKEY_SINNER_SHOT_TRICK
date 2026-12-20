@@ -62,5 +62,6 @@
   "rank_3": "assets/ranks/rank_3.webp",
   "rank_2": "assets/ranks/rank_2.webp",
   "rank_1": "assets/ranks/rank_1.webp",
-  "rank_color": "assets/ranks/rank_color.webp"
+  "rank_color": "assets/ranks/rank_color.webp",
+  "hand_glove": "assets/hands/hand.webp"
 }
