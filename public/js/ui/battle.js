@@ -234,6 +234,7 @@ export function createBattle({ data, view, scene }) {
       draw();
       peeked = [];
       if (state.turn.drawn.player.length) view.log(`드로우: ${cardNames(state.turn.drawn.player)}`);
+      view.renderTable(state, { bottles: true });
       await discardExtra();
       draw();
       let fresh = true;
