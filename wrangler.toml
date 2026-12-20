@@ -1,0 +1,8 @@
+name = "pukey-sinner-shot-trick"
+compatibility_date = "2026-12-01"
+
+# public/ 을 빌드 없이 그대로 배포한다 (Workers 정적 자산).
+# API(7단계)와 Durable Object(8단계)는 main = "src/index.js" 를 추가해 붙인다.
+[assets]
+directory = "./public"
+not_found_handling = "404-page"

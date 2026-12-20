@@ -1,0 +1,104 @@
+{
+  "faust": {
+    "anchor": {
+      "x": 384,
+      "y": 260
+    },
+    "states": {
+      "idle_0": "assets/sprites/faust/faust_idle_0.webp",
+      "idle_1": "assets/sprites/faust/faust_idle_1.webp",
+      "idle_2": "assets/sprites/faust/faust_idle_2.webp",
+      "strong": "assets/sprites/faust/faust_strong.webp",
+      "weak": "assets/sprites/faust/faust_weak.webp",
+      "rule": "assets/sprites/faust/faust_rule.webp",
+      "lose": "assets/sprites/faust/faust_lose.webp",
+      "defeat": "assets/sprites/faust/faust_defeat.webp",
+      "win": "assets/sprites/faust/faust_win.webp"
+    }
+  },
+  "don_quixote": {
+    "anchor": {
+      "x": 384,
+      "y": 260
+    },
+    "states": {
+      "idle_0": "assets/sprites/don_quixote/don_quixote_idle_0.webp",
+      "idle_1": "assets/sprites/don_quixote/don_quixote_idle_1.webp",
+      "idle_2": "assets/sprites/don_quixote/don_quixote_idle_2.webp",
+      "strong": "assets/sprites/don_quixote/don_quixote_strong.webp",
+      "weak": "assets/sprites/don_quixote/don_quixote_weak.webp",
+      "rule": "assets/sprites/don_quixote/don_quixote_rule.webp",
+      "lose": "assets/sprites/don_quixote/don_quixote_lose.webp",
+      "defeat": "assets/sprites/don_quixote/don_quixote_defeat.webp",
+      "win": "assets/sprites/don_quixote/don_quixote_win.webp"
+    }
+  },
+  "rodion": {
+    "anchor": {
+      "x": 384,
+      "y": 260
+    },
+    "states": {
+      "idle_0": "assets/sprites/rodion/rodion_idle_0.webp",
+      "idle_1": "assets/sprites/rodion/rodion_idle_1.webp",
+      "idle_2": "assets/sprites/rodion/rodion_idle_2.webp",
+      "strong": "assets/sprites/rodion/rodion_strong.webp",
+      "weak": "assets/sprites/rodion/rodion_weak.webp",
+      "rule": "assets/sprites/rodion/rodion_rule.webp",
+      "lose": "assets/sprites/rodion/rodion_lose.webp",
+      "defeat": "assets/sprites/rodion/rodion_defeat.webp",
+      "win": "assets/sprites/rodion/rodion_win.webp"
+    }
+  },
+  "ishmael": {
+    "anchor": {
+      "x": 384,
+      "y": 260
+    },
+    "states": {
+      "idle_0": "assets/sprites/ishmael/ishmael_idle_0.webp",
+      "idle_1": "assets/sprites/ishmael/ishmael_idle_1.webp",
+      "idle_2": "assets/sprites/ishmael/ishmael_idle_2.webp",
+      "strong": "assets/sprites/ishmael/ishmael_strong.webp",
+      "weak": "assets/sprites/ishmael/ishmael_weak.webp",
+      "rule": "assets/sprites/ishmael/ishmael_rule.webp",
+      "lose": "assets/sprites/ishmael/ishmael_lose.webp",
+      "defeat": "assets/sprites/ishmael/ishmael_defeat.webp",
+      "win": "assets/sprites/ishmael/ishmael_win.webp"
+    }
+  },
+  "jia_xichun": {
+    "anchor": {
+      "x": 384,
+      "y": 260
+    },
+    "states": {
+      "idle_0": "assets/sprites/jia_xichun/jia_xichun_idle_0.webp",
+      "idle_1": "assets/sprites/jia_xichun/jia_xichun_idle_1.webp",
+      "idle_2": "assets/sprites/jia_xichun/jia_xichun_idle_2.webp",
+      "strong": "assets/sprites/jia_xichun/jia_xichun_strong.webp",
+      "weak": "assets/sprites/jia_xichun/jia_xichun_weak.webp",
+      "rule": "assets/sprites/jia_xichun/jia_xichun_rule.webp",
+      "lose": "assets/sprites/jia_xichun/jia_xichun_lose.webp",
+      "defeat": "assets/sprites/jia_xichun/jia_xichun_defeat.webp",
+      "win": "assets/sprites/jia_xichun/jia_xichun_win.webp"
+    }
+  },
+  "outis": {
+    "anchor": {
+      "x": 384,
+      "y": 260
+    },
+    "states": {
+      "idle_0": "assets/sprites/outis/outis_idle_0.webp",
+      "idle_1": "assets/sprites/outis/outis_idle_1.webp",
+      "idle_2": "assets/sprites/outis/outis_idle_2.webp",
+      "strong": "assets/sprites/outis/outis_strong.webp",
+      "weak": "assets/sprites/outis/outis_weak.webp",
+      "rule": "assets/sprites/outis/outis_rule.webp",
+      "lose": "assets/sprites/outis/outis_lose.webp",
+      "defeat": "assets/sprites/outis/outis_defeat.webp",
+      "win": "assets/sprites/outis/outis_win.webp"
+    }
+  }
+}
