@@ -80,7 +80,8 @@ test('드로우: 마신 잔마다 1장, 손패 한도를 넘으면 버린다', (
 test('확인: 고른 잔을 보고, 확률에 따라 하나 더 본다', () => {
   const lv1 = setup({ hand: ['check'], intox: 1 });
   assert.deepEqual(playCard(lv1, data, 'player', 0, { target: 2, rng: rng0 }).seen, [2]);
-  assert.deepEqual(lv1.turn.revealed, { player: [2], opponent: [] });
+  assert.deepEqual(Object.keys(lv1.turn.known.player), ['2']);
+  assert.deepEqual(lv1.turn.known.opponent, {});
   const lv2 = setup({ hand: ['check'], intox: 13, levels: { check: 2 } });
   assert.equal(playCard(lv2, data, 'player', 0, { target: 2, rng: rng0 }).seen.length, 2);
   assert.equal(lv2.player.hand.length, 0);
@@ -90,7 +91,7 @@ test('두 잔: 두 잔을 마시고, 이후 카드를 더 쓸 수 없다', () =>
   const state = setup({ hand: ['double', 'cooloff'], intox: 2 });
   glasses(state, 5, 5, 1);
   playCard(state, data, 'player', 0);
-  assert.equal(usableLevel(state, data, 'player', 'cooloff'), 0);
+  assert.equal(usableLevel(state, data, 'player', 0), 0);
   assert.equal(pickCount(state, 'player'), 2);
   pickGlasses(state, 'player', [0, 1]);
   assert.equal(pickCount(state, 'opponent'), 1);
@@ -138,8 +139,7 @@ test('무작위 라운드 500번이 모두 끝까지 돈다', () => {
       startTurn(state, data);
       for (const who of ['player', 'opponent']) {
         for (let i = state[who].hand.length - 1; i >= 0; i--) {
-          const id = state[who].hand[i];
-          if (id && usableLevel(state, data, who, id)) playCard(state, data, who, i, { target: 0 });
+          if (usableLevel(state, data, who, i)) playCard(state, data, who, i, { target: 0 });
         }
       }
       while (nextPicker(state)) {

@@ -24,7 +24,7 @@ while (!state.result) {
     if (turn.drawn[who].length) console.log(`${NAMES[who]} 드로우: ${turn.drawn[who].map((id) => data.cards[id].name).join(', ')}`);
     for (let i = state[who].hand.length - 1; i >= 0; i--) {
       const id = state[who].hand[i];
-      if (!id || !usableLevel(state, data, who, id)) continue;
+      if (!id || !usableLevel(state, data, who, i)) continue;
       const used = playCard(state, data, who, i, { target: Math.floor(Math.random() * 3) });
       console.log(`${NAMES[who]} 카드: ${data.cards[id].name} Lv.${used.level}`);
     }

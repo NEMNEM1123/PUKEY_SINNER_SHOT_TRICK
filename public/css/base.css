@@ -75,3 +75,10 @@ h1 {
 .menu button:disabled { opacity: 0.6; cursor: default; }
 
 footer { font-size: 0.85rem; line-height: 1.6; opacity: 0.85; }
+
+.menu-link {
+  display: block; color: var(--text); background: var(--panel); border: 1px solid var(--text); text-decoration: none;
+  padding: 14px 20px; clip-path: polygon(0 0, 100% 0, 100% 65%, 94% 100%, 0 100%);
+}
+.menu-link:hover { border-color: var(--gold); }
+.menu-link:active { border-color: var(--accent); }

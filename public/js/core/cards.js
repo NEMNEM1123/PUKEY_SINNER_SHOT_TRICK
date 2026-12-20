@@ -1,39 +1,54 @@
 // 카드 뽑기와 효과. cards 는 data/cards.json 의 내용이다.
+// 손패 항목은 'check' 처럼 카드 id 이거나, 단계가 고정된 'ampoule:3' 형태다.
 import { pickOne } from './rng.js';
 
+export const cardIdOf = (entry) => entry.split(':')[0];
+export const otherSide = (who) => (who === 'player' ? 'opponent' : 'player');
+
 /** 현재 취기로 발동되는 카드 단계. 0 이면 사용 불가. */
-export function effectiveLevel(card, unlockedMax, intox, extraReq = 0) {
+export function effectiveLevel(card, unlockedMax, intox, extraReq = 0, max = 0) {
   let lv = 0;
-  for (let i = 0; i < unlockedMax; i++) {
-    const req = card.relativeToMax ? null : card.levels[i].req + extraReq;
-    if (req !== null && intox >= req) lv = i + 1;
+  for (let i = 0; i < Math.min(unlockedMax, card.levels.length); i++) {
+    const base = card.relativeToMax ? max + card.levels[i].req : card.levels[i].req;
+    if (intox >= base + extraReq) lv = i + 1;
   }
   return lv;
 }
 
 /** 마신 술 한 잔에 대응하는 카드 id. 주는 카드가 없으면 null. */
-export function cardForDrink(drinkId, drinks, cards, rng) {
+export function cardForDrink(drinkId, drinks, cards, rng, side) {
+  const basics = side?.basicCards ?? Object.keys(cards).filter((id) => cards[id].basic);
+  // 경쟁 모드: 어느 술이든 일정 확률로 전용 카드가 기본 카드 대신 나온다.
+  if (side?.rankedCards?.length && rng() < side.rankedChance) return pickOne(side.rankedCards, rng);
   const kind = drinks[drinkId].card;
-  if (kind === 'basic') {
-    return pickOne(Object.keys(cards).filter((id) => cards[id].basic), rng);
-  }
+  if (kind === 'basic') return pickOne(basics, rng);
   return kind && cards[kind] ? kind : null;
 }
 
-// 카드 id → 효과. ctx = { state, who, self, params, target, rng }
+function snapshot(glass) {
+  return { drink: glass.drink, abv: glass.abv };
+}
+
+function targetGlass(state, target) {
+  const glass = state.turn.glasses[target];
+  if (!glass) throw new Error('잔을 골라야 합니다');
+  return glass;
+}
+
+// 카드 id → 효과. ctx = { state, who, self, params, level, target, face, data, rng }
 export const effects = {
   check({ state, who, params, target, rng }) {
-    const { glasses, revealed } = state.turn;
-    if (!glasses[target]) throw new Error('확인할 잔을 골라야 합니다');
-    const known = revealed[who];
-    const seen = [];
-    const reveal = (i) => {
-      if (!known.includes(i)) known.push(i);
-      seen.push(i);
-    };
-    reveal(target);
-    const unknown = glasses.map((_, i) => i).filter((i) => !known.includes(i));
-    if (unknown.length && rng() < params.extraChance) reveal(pickOne(unknown, rng));
+    const { glasses, known } = state.turn;
+    targetGlass(state, target);
+    const mine = known[who];
+    const seen = [target];
+    mine[target] = snapshot(glasses[target]);
+    const unknown = glasses.map((_, i) => i).filter((i) => !mine[i]);
+    if (unknown.length && rng() < params.extraChance) {
+      const extra = pickOne(unknown, rng);
+      mine[extra] = snapshot(glasses[extra]);
+      seen.push(extra);
+    }
     return { seen };
   },
 
@@ -49,5 +64,59 @@ export const effects = {
     self.intox = Math.max(0, self.intox - params.reduce);
     self.maxPenalty += params.maxPenalty;
     return { reduced: params.reduce, maxPenalty: params.maxPenalty };
+  },
+
+  blessing({ state, who, params, target }) {
+    const glass = targetGlass(state, target);
+    glass.abv = Math.min(99, glass.abv * params.mult);
+    if (state.turn.known[who][target]) state.turn.known[who][target] = snapshot(glass);
+    return { mult: params.mult };
+  },
+
+  bell({ state, who, params, rng }) {
+    const success = rng() >= params.failChance;
+    if (success) state.turn.mods[otherSide(who)].drinks = 2;
+    return { success };
+  },
+
+  smash({ state, who, params }) {
+    state.turn.mods[who].smash = { chance: params.checkChance, count: params.checks };
+    return {};
+  },
+
+  doping({ state, who, level }) {
+    state.turn.mods[who].doping = level;
+    return {};
+  },
+
+  coin({ state, who, target, face, data }) {
+    const glass = targetGlass(state, target);
+    if (face !== 'water' && face !== 'spirit') throw new Error('동전의 면이 필요합니다');
+    glass.drink = face;
+    glass.abv = data.drinks[face].abv;
+    state.turn.known[who][target] = snapshot(glass);
+    return { face };
+  },
+
+  kiss({ state, who, params }) {
+    state.turn.mods[who].kiss = { checks: params.checks };
+    return {};
+  },
+
+  reset({ self, params, data, rng }) {
+    const deck = self.deck?.length ? self.deck : Object.keys(data.cards).filter((id) => data.cards[id].basic);
+    self.hand = self.hand.map(() => pickOne(deck, rng));
+    if (rng() < params.checkChance && self.hand.length < self.handMax) self.hand.push('check');
+    return {};
+  },
+
+  ampoule({ self, params }) {
+    self.statuses.push({ perGlass: -params.reduce, turns: 2 });
+    return { reduce: params.reduce };
+  },
+
+  hangover({ self }) {
+    self.statuses.push({ perGlass: 1, turns: 2 });
+    return {};
   },
 };
