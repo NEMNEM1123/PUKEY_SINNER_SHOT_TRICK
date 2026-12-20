@@ -5,10 +5,26 @@
     "instant": false,
     "target": "glass",
     "levels": [
-      { "req": 1,  "extraChance": 0,   "text": "잔 하나의 내용을 본다" },
-      { "req": 13, "extraChance": 0.3, "text": "잔 하나를 보고, 30% 확률로 하나 더 본다" },
-      { "req": 25, "extraChance": 0.6, "text": "잔 하나를 보고, 60% 확률로 하나 더 본다" },
-      { "req": 37, "extraChance": 0.9, "text": "잔 하나를 보고, 90% 확률로 하나 더 본다" }
+      {
+        "req": 1,
+        "extraChance": 0,
+        "text": "잔 하나의 내용을 본다"
+      },
+      {
+        "req": 13,
+        "extraChance": 0.3,
+        "text": "잔 하나를 보고, 30% 확률로 하나 더 본다"
+      },
+      {
+        "req": 25,
+        "extraChance": 0.6,
+        "text": "잔 하나를 보고, 60% 확률로 하나 더 본다"
+      },
+      {
+        "req": 37,
+        "extraChance": 0.9,
+        "text": "잔 하나를 보고, 90% 확률로 하나 더 본다"
+      }
     ]
   },
   "double": {
@@ -17,10 +33,26 @@
     "instant": true,
     "target": null,
     "levels": [
-      { "req": 2,  "halveChance": 0,    "text": "두 잔을 마신다" },
-      { "req": 14, "halveChance": 0.1,  "text": "두 잔을 마신다. 10% 확률로 취기 증가 절반" },
-      { "req": 26, "halveChance": 0.25, "text": "두 잔을 마신다. 25% 확률로 취기 증가 절반" },
-      { "req": 38, "halveChance": 0.5,  "text": "두 잔을 마신다. 50% 확률로 취기 증가 절반" }
+      {
+        "req": 2,
+        "halveChance": 0,
+        "text": "두 잔을 마신다"
+      },
+      {
+        "req": 14,
+        "halveChance": 0.1,
+        "text": "두 잔을 마신다. 10% 확률로 취기 증가 절반"
+      },
+      {
+        "req": 26,
+        "halveChance": 0.25,
+        "text": "두 잔을 마신다. 25% 확률로 취기 증가 절반"
+      },
+      {
+        "req": 38,
+        "halveChance": 0.5,
+        "text": "두 잔을 마신다. 50% 확률로 취기 증가 절반"
+      }
     ]
   },
   "cooloff": {
@@ -29,10 +61,265 @@
     "instant": false,
     "target": null,
     "levels": [
-      { "req": 2,  "reduce": 8,  "maxPenalty": 3, "text": "취기 −8, 대신 최대 취기 −3" },
-      { "req": 14, "reduce": 8,  "maxPenalty": 2, "text": "취기 −8, 대신 최대 취기 −2" },
-      { "req": 26, "reduce": 8,  "maxPenalty": 1, "text": "취기 −8, 대신 최대 취기 −1" },
-      { "req": 38, "reduce": 10, "maxPenalty": 1, "text": "취기 −10, 대신 최대 취기 −1" }
+      {
+        "req": 2,
+        "reduce": 8,
+        "maxPenalty": 3,
+        "text": "취기 −8, 대신 최대 취기 −3"
+      },
+      {
+        "req": 14,
+        "reduce": 8,
+        "maxPenalty": 2,
+        "text": "취기 −8, 대신 최대 취기 −2"
+      },
+      {
+        "req": 26,
+        "reduce": 8,
+        "maxPenalty": 1,
+        "text": "취기 −8, 대신 최대 취기 −1"
+      },
+      {
+        "req": 38,
+        "reduce": 10,
+        "maxPenalty": 1,
+        "text": "취기 −10, 대신 최대 취기 −1"
+      }
+    ]
+  },
+  "blessing": {
+    "name": "황금가지의 축복",
+    "basic": false,
+    "instant": false,
+    "target": "glass",
+    "levels": [
+      {
+        "req": 10,
+        "mult": 2,
+        "text": "잔 하나의 도수 ×2"
+      },
+      {
+        "req": 22,
+        "mult": 3,
+        "text": "잔 하나의 도수 ×3"
+      },
+      {
+        "req": 34,
+        "mult": 4,
+        "text": "잔 하나의 도수 ×4"
+      },
+      {
+        "req": 46,
+        "mult": 5,
+        "text": "잔 하나의 도수 ×5"
+      }
+    ]
+  },
+  "bell": {
+    "name": "착란의 종",
+    "basic": false,
+    "instant": true,
+    "target": null,
+    "levels": [
+      {
+        "req": 10,
+        "failChance": 0.5,
+        "text": "상대가 두 잔을 마신다. 실패율 50%"
+      },
+      {
+        "req": 22,
+        "failChance": 0.3,
+        "text": "상대가 두 잔을 마신다. 실패율 30%"
+      },
+      {
+        "req": 34,
+        "failChance": 0.1,
+        "text": "상대가 두 잔을 마신다. 실패율 10%"
+      },
+      {
+        "req": 46,
+        "failChance": 0,
+        "text": "상대가 두 잔을 마신다. 실패율 0%"
+      }
+    ]
+  },
+  "smash": {
+    "name": "잔 깨기",
+    "basic": false,
+    "instant": true,
+    "target": null,
+    "levels": [
+      {
+        "req": 2,
+        "checkChance": 0,
+        "checks": 0,
+        "text": "잔 하나를 깨고 이번 턴 마시지 않는다"
+      },
+      {
+        "req": 14,
+        "checkChance": 0.5,
+        "checks": 1,
+        "text": "잔을 깨고 마시지 않는다. 50% 확률로 확인 1장"
+      },
+      {
+        "req": 26,
+        "checkChance": 1,
+        "checks": 1,
+        "text": "잔을 깨고 마시지 않는다. 확인 1장"
+      },
+      {
+        "req": 38,
+        "checkChance": 1,
+        "checks": 2,
+        "text": "잔을 깨고 마시지 않는다. 확인 2장"
+      }
+    ]
+  },
+  "doping": {
+    "name": "도핑",
+    "basic": false,
+    "instant": false,
+    "target": null,
+    "levels": [
+      {
+        "req": 1,
+        "text": "마신 잔 수만큼 강화 앰플(−1) 획득"
+      },
+      {
+        "req": 13,
+        "text": "마신 잔 수만큼 강화 앰플(−2) 획득"
+      },
+      {
+        "req": 25,
+        "text": "마신 잔 수만큼 강화 앰플(−3) 획득"
+      },
+      {
+        "req": 37,
+        "text": "마신 잔 수만큼 강화 앰플(−4) 획득"
+      }
+    ]
+  },
+  "coin": {
+    "name": "천국지옥",
+    "basic": false,
+    "instant": false,
+    "target": "glass",
+    "levels": [
+      {
+        "req": 2,
+        "text": "동전을 멈춰 잔 하나를 해장수나 원액으로 (회전 100%)"
+      },
+      {
+        "req": 14,
+        "text": "동전을 멈춰 잔 하나를 해장수나 원액으로 (회전 50%)"
+      },
+      {
+        "req": 26,
+        "text": "동전을 멈춰 잔 하나를 해장수나 원액으로 (회전 25%)"
+      },
+      {
+        "req": 38,
+        "text": "동전을 멈춰 잔 하나를 해장수나 원액으로 (회전 10%)"
+      }
+    ]
+  },
+  "kiss": {
+    "name": "입맞춤 떠넘기기",
+    "basic": false,
+    "instant": true,
+    "target": null,
+    "relativeToMax": true,
+    "levels": [
+      {
+        "req": -4,
+        "checks": 0,
+        "text": "이번 턴 내 취기 증가를 상대에게 떠넘긴다. 다음에 확인 0장"
+      },
+      {
+        "req": -3,
+        "checks": 1,
+        "text": "이번 턴 내 취기 증가를 상대에게 떠넘긴다. 다음에 확인 1장"
+      },
+      {
+        "req": -2,
+        "checks": 2,
+        "text": "이번 턴 내 취기 증가를 상대에게 떠넘긴다. 다음에 확인 2장"
+      },
+      {
+        "req": -1,
+        "checks": 3,
+        "text": "이번 턴 내 취기 증가를 상대에게 떠넘긴다. 다음에 확인 3장"
+      }
+    ]
+  },
+  "reset": {
+    "name": "리셋 샷",
+    "basic": false,
+    "instant": false,
+    "target": null,
+    "levels": [
+      {
+        "req": 2,
+        "checkChance": 0,
+        "text": "손패를 무작위 카드로 교체"
+      },
+      {
+        "req": 14,
+        "checkChance": 0.25,
+        "text": "손패 교체. 25% 확률로 확인 추가"
+      },
+      {
+        "req": 26,
+        "checkChance": 0.5,
+        "text": "손패 교체. 50% 확률로 확인 추가"
+      },
+      {
+        "req": 38,
+        "checkChance": 1,
+        "text": "손패 교체. 확인 추가"
+      }
+    ]
+  },
+  "ampoule": {
+    "name": "강화 앰플",
+    "basic": false,
+    "instant": false,
+    "target": null,
+    "special": true,
+    "levels": [
+      {
+        "req": 0,
+        "reduce": 1,
+        "text": "2턴 동안 잔당 취기 −1"
+      },
+      {
+        "req": 0,
+        "reduce": 2,
+        "text": "2턴 동안 잔당 취기 −2"
+      },
+      {
+        "req": 0,
+        "reduce": 3,
+        "text": "2턴 동안 잔당 취기 −3"
+      },
+      {
+        "req": 0,
+        "reduce": 4,
+        "text": "2턴 동안 잔당 취기 −4"
+      }
+    ]
+  },
+  "hangover": {
+    "name": "숙취",
+    "basic": false,
+    "instant": false,
+    "target": null,
+    "special": true,
+    "levels": [
+      {
+        "req": 0,
+        "text": "2턴 동안 잔당 취기 +1"
+      }
     ]
   }
 }
