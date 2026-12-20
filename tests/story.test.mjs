@@ -40,6 +40,20 @@ test('상점: 첫 승리에 입고, 색욕·질투 조건, 순서, 구매가 해
   assert.equal(meta.enkephalin, 849);
 });
 
+test('인격 조각은 드물게, 한 번에 하나만 입고된다', () => {
+  const meta = newMeta();
+  meta.shop.opened = true;
+  const stocked = (roll) => {
+    meta.shop.shelf = [];
+    return restock(meta, data.shop, { overkill: false }, () => roll).filter((id) => id.startsWith('persona_'));
+  };
+  assert.deepEqual(stocked(0.01), ['persona_1']);
+  assert.deepEqual(stocked(0.06), []);
+  meta.shop.shelf = [{ id: 'persona_1', addedAt: 1 }];
+  restock(meta, data.shop, { overkill: false }, () => 0.01);
+  assert.equal(meta.shop.shelf.filter((s) => s.id.startsWith('persona_')).length, 1);
+});
+
 test('저주받은 태엽은 패배 후에만, 진열대는 12칸', () => {
   const meta = newMeta();
   assert.equal(cursedOffer(meta, data.shop), null);

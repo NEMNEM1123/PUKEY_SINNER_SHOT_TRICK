@@ -26,11 +26,14 @@ export function restock(meta, shop, { overkill }, rng = cryptoRng) {
   };
   const count = 5 + (rng() < 0.5 ? 1 : 0) + (overkill ? 1 : 0);
   for (let i = 0; i < count; i++) {
-    const ids = Object.keys(shop.items).filter((id) => eligible(meta, shop, id));
+    const ids = Object.keys(shop.items).filter((id) => shop.items[id].kind !== 'persona' && eligible(meta, shop, id));
     if (!ids.length) break;
-    // 인격 조각은 7개가 같은 상품이라 한 번에 하나만 후보가 되도록 묶는다.
-    const persona = ids.filter((id) => shop.items[id].kind === 'persona');
-    put(pickOne(ids.filter((id) => !persona.includes(id)).concat(persona.slice(0, 1)), rng));
+    put(pickOne(ids, rng));
+  }
+  // 인격 조각은 드물게만 따로 입고된다. 진열대에 하나 있으면 더 들어오지 않는다.
+  if (rng() < shop.personaChance && !meta.shop.shelf.some((s) => shop.items[s.id].kind === 'persona')) {
+    const persona = Object.keys(shop.items).find((id) => shop.items[id].kind === 'persona' && eligible(meta, shop, id));
+    if (persona) put(persona);
   }
   const ampoules = Object.keys(shop.items).filter((id) => shop.items[id].kind === 'ampoule'
     && !meta.shop.shelf.some((s) => s.id === id) && !meta.shop.pendingOneRound.includes(id));

@@ -1,6 +1,7 @@
 {
  "shelfMax": 12,
  "memoChance": 0.2,
+ "personaChance": 0.05,
  "items": {
   "wrath_1": {
    "name": "분노의 잔향 Ⅰ",
