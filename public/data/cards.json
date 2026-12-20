@@ -1,0 +1,38 @@
+{
+  "check": {
+    "name": "확인",
+    "basic": true,
+    "instant": false,
+    "target": "glass",
+    "levels": [
+      { "req": 1,  "extraChance": 0,   "text": "잔 하나의 내용을 본다" },
+      { "req": 13, "extraChance": 0.3, "text": "잔 하나를 보고, 30% 확률로 하나 더 본다" },
+      { "req": 25, "extraChance": 0.6, "text": "잔 하나를 보고, 60% 확률로 하나 더 본다" },
+      { "req": 37, "extraChance": 0.9, "text": "잔 하나를 보고, 90% 확률로 하나 더 본다" }
+    ]
+  },
+  "double": {
+    "name": "두 잔",
+    "basic": true,
+    "instant": true,
+    "target": null,
+    "levels": [
+      { "req": 2,  "halveChance": 0,    "text": "두 잔을 마신다" },
+      { "req": 14, "halveChance": 0.1,  "text": "두 잔을 마신다. 10% 확률로 취기 증가 절반" },
+      { "req": 26, "halveChance": 0.25, "text": "두 잔을 마신다. 25% 확률로 취기 증가 절반" },
+      { "req": 38, "halveChance": 0.5,  "text": "두 잔을 마신다. 50% 확률로 취기 증가 절반" }
+    ]
+  },
+  "cooloff": {
+    "name": "쿨다운",
+    "basic": true,
+    "instant": false,
+    "target": null,
+    "levels": [
+      { "req": 2,  "reduce": 8,  "maxPenalty": 3, "text": "취기 −8, 대신 최대 취기 −3" },
+      { "req": 14, "reduce": 8,  "maxPenalty": 2, "text": "취기 −8, 대신 최대 취기 −2" },
+      { "req": 26, "reduce": 8,  "maxPenalty": 1, "text": "취기 −8, 대신 최대 취기 −1" },
+      { "req": 38, "reduce": 10, "maxPenalty": 1, "text": "취기 −10, 대신 최대 취기 −1" }
+    ]
+  }
+}

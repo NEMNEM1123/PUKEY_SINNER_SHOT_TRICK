@@ -1,0 +1,13 @@
+{
+  "water":        { "name": "해장수",           "abv": -3, "card": null },
+  "house_light":  { "name": "뒷골목 맥주",      "abv": 1,  "card": "basic" },
+  "house_strong": { "name": "둥지 위스키",      "abv": 5,  "card": "basic" },
+  "spirit":       { "name": "엔케팔린 원액",    "abv": 9,  "card": null },
+  "wrath":        { "name": "분노의 진",        "abv": 5,  "card": "smash",    "sin": "wrath" },
+  "lust":         { "name": "색욕의 리큐어",    "abv": 1,  "card": "kiss",     "sin": "lust" },
+  "sloth":        { "name": "나태의 꿀술",      "abv": 1,  "card": "bell",     "sin": "sloth" },
+  "gluttony":     { "name": "탐식의 버번",      "abv": 5,  "card": "doping",   "sin": "gluttony" },
+  "gloom":        { "name": "우울의 압생트",    "abv": 1,  "card": "coin",     "sin": "gloom" },
+  "pride":        { "name": "오만의 보드카",    "abv": 5,  "card": "blessing", "sin": "pride" },
+  "envy":         { "name": "질투의 아쿠아비트", "abv": 5, "card": "reset",    "sin": "envy" }
+}
