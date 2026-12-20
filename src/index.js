@@ -3,6 +3,7 @@ import { json, fail, register, login, logout, userFromToken, bearer } from './au
 import { getSave, putSave } from './save.js';
 import { getMe, putAvatar } from './profile.js';
 import { ranking } from './rank.js';
+import { adminRoute } from './admin.js';
 
 export { Matchmaker } from './matchmaker.js';
 export { MatchRoom } from './match_room.js';
@@ -34,6 +35,7 @@ async function readBody(request) {
 async function route(request, env) {
   const { pathname } = new URL(request.url);
   const key = `${request.method} ${pathname}`;
+  if (pathname.startsWith('/api/admin/')) return adminRoute(request, env, pathname, readBody);
   if (pathname.startsWith('/api/ws/')) return socketRoute(request, env, pathname);
   if (key === 'GET /api/ranking') return ranking(env);
   if (key === 'POST /api/register') return register(env, (await readBody(request)) ?? {});

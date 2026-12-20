@@ -227,3 +227,12 @@
   #sound-toggle { left: 30%; }
   #fx-toggle { left: calc(30% + 56px); }
 }
+
+.admin { max-width: 760px; }
+.admin [hidden] { display: none; }
+.admin section { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.admin .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.admin input { font: inherit; padding: 6px 8px; background: var(--bg); color: var(--text); border: 1px solid var(--text); }
+.admin input[type="number"] { width: 92px; }
+.admin ul { list-style: none; font-size: 0.85rem; }
+.admin td .btn { padding: 4px 10px; margin: 2px; }

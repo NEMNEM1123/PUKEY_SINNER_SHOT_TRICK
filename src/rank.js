@@ -48,7 +48,7 @@ export function applyResult(rating, { opponentElo, won, overkill = false, leaver
   };
 }
 
-async function ratingOf(env, userId, season) {
+export async function ratingOf(env, userId, season) {
   const row = await env.DB.prepare('SELECT * FROM ratings WHERE user_id = ? AND season <= ? ORDER BY season DESC LIMIT 1')
     .bind(userId, season).first();
   return carryOver(row, season);
