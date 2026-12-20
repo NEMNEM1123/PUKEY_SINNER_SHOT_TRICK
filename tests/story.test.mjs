@@ -49,16 +49,23 @@ test('저주받은 태엽은 패배 후에만, 진열대는 12칸', () => {
   assert.ok(meta.shop.shelf.length <= 12);
 });
 
-test('태엽이 없으면 게임 오버, 성장은 유지', () => {
+test('태엽이 없으면 전부 처음부터, 있으면 같은 라운드', () => {
   const meta = newMeta();
   meta.enkephalin = 321;
   meta.story.canto = 3;
+  meta.shop.bought = ['wrath_1', 'pouch_1'];
+  meta.beaten = ['don_quixote'];
+  meta.owner = 'u1';
   assert.equal(loseRound(meta).gameOver, true);
-  assert.equal(meta.story.canto, 1);
-  assert.equal(meta.enkephalin, 321);
+  assert.deepEqual([meta.story.canto, meta.level, meta.enkephalin, meta.shop.bought.length], [1, 1, 100, 0]);
+  assert.deepEqual([meta.beaten, meta.endings, meta.owner], [['don_quixote'], ['spring_out'], 'u1']);
+
   addXp(meta, 30);
   assert.ok(springMaxFor(meta.level) >= 1);
+  meta.enkephalin = 321;
+  Object.assign(meta.story, { canto: 4, round: 2 });
   assert.equal(loseRound(meta).gameOver, false);
+  assert.deepEqual([meta.story.canto, meta.story.round, meta.enkephalin], [4, 2, 321]);
 });
 
 test('칸토 1~6 을 모두 이기면 엔딩, 저주받은 태엽 3개면 나쁜 엔딩', () => {

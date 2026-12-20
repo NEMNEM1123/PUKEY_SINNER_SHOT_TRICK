@@ -9,7 +9,7 @@ function eligible(meta, shop, id) {
   if (meta.shop.shelf.some((s) => s.id === id) || meta.shop.pendingOneRound.includes(id)) return false;
   if (!item.repeatable && bought.includes(id)) return false;
   if (item.requires && !bought.includes(item.requires)) return false;
-  if (item.minCanto && meta.story.canto < item.minCanto && !meta.beaten.length) return false;
+  if (item.minCanto && meta.story.canto < item.minCanto && !meta.shop.opened) return false;
   if (item.needsOverkill && meta.overkillWins < item.needsOverkill) return false;
   const sins = bought.filter((b) => shop.items[b]?.kind === 'sin' && shop.items[b].step === 1).length;
   if (item.needsSins && sins < item.needsSins) return false;

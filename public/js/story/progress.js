@@ -164,6 +164,7 @@ export function winRound(meta, data, { overkill }) {
   }
   const id = opponentForCanto(data, s.canto);
   if (!meta.beaten.includes(id)) meta.beaten.push(id);
+  meta.shop.opened = true; // 칸토 1을 넘긴 적이 있다 (상점 입고 조건)
   if (s.overkillRounds >= 3 && !meta.overkillClears.includes(id)) meta.overkillClears.push(id);
   s.fragments += 1;
   s.round = 1;
@@ -179,7 +180,7 @@ export function winRound(meta, data, { overkill }) {
   return { cantoCleared: true, ending };
 }
 
-/** 라운드 패배 처리. 태엽이 있으면 같은 라운드 재도전, 없으면 게임 오버. */
+/** 라운드 패배 처리. 태엽이 있으면 같은 라운드 재도전, 없으면 게임 오버: 전부 처음부터. */
 export function loseRound(meta) {
   const s = meta.story;
   s.talked = false;
@@ -190,6 +191,9 @@ export function loseRound(meta) {
     return { gameOver: false };
   }
   if (!meta.endings.includes('spring_out')) meta.endings.push('spring_out');
-  meta.story = { ...freshStory(), lost: true };
+  // 성장, 돈, 해금은 모두 지운다. 지금까지의 기록(엔딩, 이긴 상대)만 남는다.
+  const { endings, beaten, overkillClears } = meta;
+  Object.assign(meta, newMeta(), { endings, beaten, overkillClears });
+  meta.story.lost = true;
   return { gameOver: true };
 }
