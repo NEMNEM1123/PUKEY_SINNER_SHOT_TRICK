@@ -254,3 +254,36 @@
   #tick { left: 4%; bottom: 20%; font-size: 0.7rem; }
   #log { top: 118px; }
 }
+
+/* 잔·술병·점수판 크기 */
+#table { gap: clamp(8px, 3vw, 48px); }
+.glass, .bottle { width: clamp(104px, 14vw, 190px); }
+.glass img { width: auto; height: min(27cqh, 13vw); max-width: 100%; }
+.bottle img { width: auto; height: min(33cqh, 16vw); max-width: 100%; }
+.glass b { font-size: 2.1rem; }
+.glass span, .bottle span, .bottle b { font-size: 1rem; }
+.glass-shape { width: 66px; height: 84px; }
+.bottle-shape { width: 50px; height: 130px; }
+.meter { min-width: 210px; padding: 12px 18px; gap: 5px; font-size: 1.15rem; }
+.meter strong { font-size: 2.3rem; line-height: 1.15; }
+.meter .bar { height: 14px; }
+.gauge { height: 50px; width: 100px; border-width: 3px; border-bottom: 0; border-radius: 100px 100px 0 0; }
+.needle { width: 3px; height: 43px; }
+#dialog { max-width: min(300px, calc(50cqw - 21cqh - 235px)); }
+
+@media (max-width: 700px) {
+  #table { gap: 4px; }
+  .glass, .bottle { width: 31vw; }
+  .glass img { height: min(21cqh, 27vw); }
+  .bottle img { height: min(25cqh, 32vw); }
+  .glass b { font-size: 1.6rem; }
+  .glass span, .bottle span, .bottle b { font-size: 0.8rem; }
+  .meter { min-width: 128px; padding: 6px 10px; font-size: 0.95rem; }
+  .meter strong { font-size: 1.55rem; }
+  .meter .bar { height: 10px; }
+  #dialog { max-width: none; }
+}
+
+@media (max-width: 700px) {
+  #hands { z-index: 2; }
+}

@@ -2,7 +2,8 @@
 import { $, el } from './dom.js';
 import { cardIdOf } from '../core/cards.js';
 import { usableLevel, maxOf } from '../core/rules.js';
-import { gain } from './anim.js';
+import { gain, dealCards } from './anim.js';
+import { fxEnabled } from './feedback.js';
 
 export function createView(data) {
   const drinkName = (id) => data.drinks[id].name;
@@ -29,6 +30,7 @@ export function createView(data) {
   }
 
   const shown = {}; // 점수판에 마지막으로 보인 취기
+  let lastButtons = '';
 
   return {
     cardElement,
@@ -100,16 +102,28 @@ export function createView(data) {
           onclick: () => usable && onCard?.(i),
         });
       }));
+      dealCards($('#hand'), state.player.hand);
     },
 
     prompt(text) {
-      $('#prompt').textContent = text;
+      const node = $('#prompt');
+      if (node.textContent === text) return;
+      node.textContent = text;
+      if (fxEnabled()) node.animate([{ translate: '0 8px', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 220 });
     },
 
     buttons(list) {
+      // 버튼 구성이 바뀔 때만 떠오른다 (경쟁 모드는 자주 다시 그린다).
+      const key = list.map((b) => b.id).join();
+      const fresh = key !== lastButtons;
+      lastButtons = key;
       $('#buttons').replaceChildren(...list.map((b) => el('button', {
         type: 'button', class: 'btn', 'data-action': b.id, disabled: b.disabled, onclick: b.onclick,
       }, b.label)));
+      if (fresh && fxEnabled()) {
+        [...$('#buttons').children].forEach((node, i) => node.animate(
+          [{ translate: '0 14px', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 250, delay: i * 50, fill: 'backwards' }));
+      }
     },
 
     log(text) {

@@ -17,9 +17,12 @@ export function spinCoin(level) {
     face = face === 'water' ? 'spirit' : 'water';
     label.className = `coin ${face}`;
     label.textContent = face === 'water' ? '해장수 −3' : '원액 9';
+    play('flip');
   }, period);
   return modal('천국지옥', label, [{ label: '멈춘다', value: true }]).then(() => {
     clearInterval(timer);
+    play('stop');
+    anim.banner(face === 'water' ? '해장수!' : '원액!');
     return face;
   });
 }
@@ -74,6 +77,8 @@ export function createBattle({ data, view, scene }) {
       const card = data.cards[id];
       if (hooks.canPay && !hooks.canPay()) {
         view.log('엔케팔린이 모자라 카드를 쓸 수 없다.');
+        play('error');
+        anim.shake($('#hand').children[index]);
         return;
       }
       const options = {};
@@ -132,7 +137,7 @@ export function createBattle({ data, view, scene }) {
         if (input.card !== undefined) await useCard(input.card);
         else if (input.glass !== undefined && pickable(state, 'player').includes(input.glass)) {
           const at = selected.indexOf(input.glass);
-          play('glass');
+          play(at >= 0 ? 'unpick' : 'glass');
           if (at >= 0) selected.splice(at, 1);
           else selected.push(input.glass);
           if (selected.length === pickCount(state, 'player')) {
@@ -152,12 +157,15 @@ export function createBattle({ data, view, scene }) {
       const options = (await hooks.beforeTurn?.(state)) ?? {};
       startTurn(state, data, options);
       draw();
+      let fresh = true;
 
       // 술 공개 (교체 선택)
       for (;;) {
         view.renderTable(state, { bottles: true });
         view.renderHand(state);
         view.prompt('이번 술입니다.');
+        if (fresh) anim.deal();
+        fresh = false;
         const action = await new Promise((resolve) => {
           const list = [{ id: 'pour', label: '붓고 섞기', onclick: () => resolve('pour') }];
           if (hooks.reroll) {
@@ -168,14 +176,18 @@ export function createBattle({ data, view, scene }) {
         view.buttons([]);
         if (action === 'pour') break;
         hooks.reroll.pay();
+        await anim.swapOut();
         rerollBottles(state, data);
         draw();
+        fresh = true;
       }
 
       if (state.turn.drawn.player.length) {
         view.log(`드로우: ${state.turn.drawn.player.map((e) => data.cards[cardIdOf(e)].name).join(', ')}`);
       }
+      await anim.pour();
       view.renderTable(state);
+      await anim.shuffle();
       for (const used of aiPlayCards(state, data, 'opponent', cfg.ai)) {
         await announce('opponent', used);
         draw();

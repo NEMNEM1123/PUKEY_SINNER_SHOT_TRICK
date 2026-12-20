@@ -1,5 +1,6 @@
 // 로그인과 저장 동기화 (클라이언트).
 import { el, modal } from './ui/dom.js';
+import { play } from './ui/sfx.js';
 import { loadLocal, saveLocal } from './story/storage.js';
 import { newMeta, loadMeta } from './story/progress.js';
 
@@ -113,9 +114,11 @@ export async function accountDialog() {
     name = nickname.value;
     try {
       await authenticate(action, name, password.value);
+      play('reward');
       return;
     } catch (e) {
       message = e.message;
+      play('error');
     }
   }
 }

@@ -1,3 +1,6 @@
+import { play } from './sfx.js';
+import './feedback.js';
+
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -32,5 +35,6 @@ export function modal(title, body, choices, { background } = {}) {
     root.style.backgroundImage = background ? `linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.7)), url("${background}")` : '';
     root.replaceChildren(box);
     root.hidden = false;
+    play('open');
   });
 }

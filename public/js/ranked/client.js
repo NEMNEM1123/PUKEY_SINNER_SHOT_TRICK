@@ -89,6 +89,8 @@ function queue() {
     }
     if (m.type === 'matched') {
       matched = true;
+      play('match');
+      anim.banner('상대 발견!');
       sessionStorage.setItem(ROOM_KEY, m.matchId);
       join(m.matchId);
     }
@@ -104,6 +106,8 @@ function join(matchId) {
   let lastSeq = 0;
   let lastPeek = '';
   let shownRound = 0;
+  let warned = 0; // 마지막으로 경고음을 낸 초
+  let wasMine = false;
   let drinking = false; // 마시는 동안에는 점수판을 바꾸지 않는다
   let motions = [];
   let choosing = null; // 카드 대상 고르는 중
@@ -187,6 +191,8 @@ function join(matchId) {
   function renderStatus() {
     if (!state || finished) return;
     const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    if (state.toAct === 'you' && left > 0 && left <= 5 && left !== warned) play('warn');
+    warned = left;
     $('#status').replaceChildren(
       el('div', { class: 'panel' }, el('b', {}, `라운드 ${state.round} · 턴 ${state.turn}`)),
       el('div', { class: `panel ${left <= 5 ? 'rule' : ''}` }, el('b', {}, `남은 시간 ${left}초`)),
@@ -219,6 +225,16 @@ function join(matchId) {
     const text = describe(e);
     if (text) view.log(text);
     if (e.kind === 'card') scene.playCard(e.cardId);
+    if (e.kind === 'nullified' || e.kind === 'reflected') {
+      play('nullify');
+      anim.banner(e.kind === 'nullified' ? '무효!' : '반사!');
+    }
+    if (e.kind === 'reroll') motions.push({ kind: 'reroll' });
+    if (e.kind === 'round') {
+      play('round');
+      anim.banner(!e.winner ? '무승부' : e.winner === 'you' ? '라운드 승리!' : '라운드 패배');
+    }
+    if (e.kind === 'effect' && e.face) play('stop');
     if (e.kind === 'pick') motions.push({ kind: 'claim', indices: e.indices, who: e.by === 'you' ? 'player' : 'opponent' });
     if (e.kind === 'drink') motions.push({ kind: 'drink' });
     if (e.kind === 'drink') scene.drinkEffect(e.drunk[0].some((g) => g.abv >= 5));
@@ -252,8 +268,21 @@ function join(matchId) {
     }
     const isDrink = motions.some((m) => m.kind === 'drink') && state.phase === 'result';
     if (isDrink) drinking = true;
+    const bottleNames = () => [...document.querySelectorAll('#table .bottle b')].map((n) => n.textContent).join();
+    const before = bottleNames();
     render();
     animate(isDrink);
+    // 술병이 새로 나오면 떨어뜨리고, 잔으로 바뀌면 섞는다.
+    if (state.phase === 'reveal') {
+      if (motions.some((m) => m.kind === 'reroll')) play('reroll');
+      if (bottleNames() !== before) anim.deal();
+    } else if (before) {
+      play('pour');
+      anim.shuffle();
+    }
+    const mine = state.toAct === 'you' && !state.over;
+    if (mine && !wasMine) play('turn');
+    wasMine = mine;
     if (state.over) {
       const won = state.over.winner === 'you';
       const why = state.over.reason === 'normal' ? '' : state.over.reason === 'disconnect' ? ' (연결 끊김 몰수)' : ' (기권)';
@@ -321,7 +350,7 @@ function join(matchId) {
       return render();
     }
     if (state.phase !== 'pick' || state.toAct !== 'you' || !state.pickable.includes(i)) return;
-    play('glass');
+    play(selected.includes(i) ? 'unpick' : 'glass');
     selected = selected.includes(i) ? selected.filter((x) => x !== i) : [...selected, i];
     if (selected.length === state.pickCount) send(state.pickCount === 1 ? { type: 'pick_glass', index: i } : { type: 'pick_glass', indices: selected });
     render();
@@ -339,6 +368,7 @@ function join(matchId) {
       const level = state.you.levels[k] || Number(entry.split(':')[1] ?? 1);
       return view.cardElement(entry, { level, usable, onclick: () => usable && playCardAt(k) });
     }));
+    anim.dealCards($('#hand'), state.you.hand);
 
     const bottles = state.bottles.map((id) => `${data.drinks[id].name} ${data.drinks[id].abv}`).join(' · ');
     const buttons = [];

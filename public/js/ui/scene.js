@@ -96,6 +96,7 @@ export function createScene(data) {
     fade = setTimeout(() => dialog.classList.remove('show'), 3500 + text.length * 90);
     typing = setInterval(() => {
       body.textContent = text.slice(0, ++n);
+      if (n % 3 === 1) play('blip');
       if (n >= text.length) clearInterval(typing);
     }, 25);
     dialog.onclick = () => {
@@ -107,6 +108,7 @@ export function createScene(data) {
   function dante() {
     const tick = $('#tick');
     tick.textContent = '(째깍, 째깍)';
+    play('tick');
     clearTimeout(tickFade);
     tick.classList.remove('show');
     void tick.offsetWidth;
@@ -165,6 +167,7 @@ export function createScene(data) {
     rule(ruleId) {
       const index = data.rules.list[ruleId].line;
       if (index === undefined || !data.opponents[opponentId].rules.includes(ruleId)) return;
+      play('rule');
       flashState('rule', 2000);
       say(data.dialogue[opponentId].rule[index]);
     },

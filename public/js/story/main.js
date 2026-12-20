@@ -4,6 +4,8 @@ import { loadGameData } from '../ui/data.js';
 import { createView } from '../ui/view.js';
 import { createScene } from '../ui/scene.js';
 import { createBattle } from '../ui/battle.js';
+import { play } from '../ui/sfx.js';
+import * as anim from '../ui/anim.js';
 import { createRound } from '../core/rules.js';
 import { createMenu } from './menu.js';
 import { restock } from './shop.js';
@@ -33,6 +35,7 @@ const loadOpponent = () => {
 };
 const menu = createMenu({ data, meta, save, say: (key) => scene.line(key) });
 
+let lastStatus = null;
 function renderStatus(rules = []) {
   const img = (id) => el('img', { src: data.assets[id], alt: '' });
   const springs = springsLeft(meta);
@@ -42,6 +45,12 @@ function renderStatus(rules = []) {
     ...rules.map((id) => el('div', { class: 'panel rule' },
       el('b', {}, data.rules.list[id].name), el('small', {}, data.rules.list[id].desc))),
   ].filter(Boolean));
+  const next = { money: meta.enkephalin, springs };
+  if (lastStatus) {
+    if (next.money !== lastStatus.money) anim.countUp($('#status .panel b'), lastStatus.money, next.money);
+    if (next.springs !== lastStatus.springs) anim.pop($('#status').children[1]);
+  }
+  lastStatus = next;
 }
 
 async function playRound() {
@@ -76,6 +85,7 @@ async function playRound() {
       ]);
       if (swap) {
         meta.enkephalin -= data.rules.swapCost;
+        play('buy');
         rule = drawRule(data, cfg, { canto, round, used: book.used, exclude: rule });
         save();
         view.log(`규칙을 교체했다: ${data.rules.list[rule].name}`);
@@ -97,6 +107,7 @@ async function playRound() {
         if (free > 0) free -= 1;
         else if (bonus > 0) bonus -= 1;
         else {
+          play('buy');
           meta.enkephalin -= rerollCost(paid, stakes());
           paid += 1;
           save();
@@ -114,7 +125,11 @@ async function playRound() {
 
     async afterTurn(info) {
       const drank = info.drunk.player.reduce((s, g) => s + Math.max(0, g.abv), 0);
-      if (addXp(meta, drank)) view.log(`레벨 업! Lv.${meta.level} (다음 라운드부터 적용)`);
+      if (addXp(meta, drank)) {
+        view.log(`레벨 업! Lv.${meta.level} (다음 라운드부터 적용)`);
+        play('levelup');
+        anim.banner(`레벨 업! Lv.${meta.level}`);
+      }
       save();
       book.drinks += info.drunk.opponent.length;
       if (book.drinks >= data.rules.drinksPerRule && !state.result) {
@@ -154,14 +169,18 @@ async function finishRound({ result, book, canto }) {
   const added = restock(meta, data.shop, { overkill });
   save();
 
+  const earned = el('p', {}, `엔케팔린 +${reward}`);
+  play('reward');
+  anim.countUp(earned, 0, reward, (n) => `엔케팔린 +${n}`);
   await modal(overkill ? '오버킬 승리' : '승리', [
-    el('p', {}, `엔케팔린 +${reward}`),
+    earned,
     el('p', {}, `레벨 ${meta.level}`),
     el('p', {}, `상점에 새 상품 ${added.length}개`),
   ], [{ label: '계속', value: true }]);
 
   if (cantoCleared) {
     await scene.clear?.();
+    play('levelup');
     await modal(`칸토 ${canto} 클리어`, [
       el('img', { class: 'bough', src: data.assets.golden_bough, alt: '' }),
       el('p', {}, scene.line?.('clear') ?? ''),

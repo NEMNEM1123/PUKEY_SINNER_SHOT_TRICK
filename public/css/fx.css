@@ -1,0 +1,44 @@
+/* 상호작용 애니메이션. 화면 효과를 끄거나 움직임 줄이기를 켜면 모두 멈춘다. */
+.ripple { position: fixed; z-index: 60; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid var(--gold); border-radius: 50%; pointer-events: none; animation: ripple 0.45s ease-out forwards; }
+@keyframes ripple { to { scale: 4.5; opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.fx-off) :is(.btn, .menu button, .menu-link, .card, .goods, #sound-toggle, #fx-toggle) { transition: scale 0.1s, translate 0.15s, transform 0.15s, box-shadow 0.15s, border-color 0.15s, filter 0.2s; }
+  body:not(.fx-off) :is(.btn, .menu button, .menu-link):hover:not(:disabled) { translate: 0 -2px; }
+  body:not(.fx-off) :is(.btn, .menu button, .menu-link, .card, .goods, .glass):active:not(:disabled) { scale: 0.93; }
+  body:not(.fx-off) .goods:hover:not(:disabled) { translate: 0 -4px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6); }
+  body:not(.fx-off) .card:hover:not(.locked) { transform: translateY(-10px) rotate(-2deg); box-shadow: 0 10px 14px rgba(0, 0, 0, 0.6); }
+  body:not(.fx-off) .glass:not(.player, .opponent):hover img { animation: wobble 0.6s ease-in-out; }
+
+  body:not(.fx-off) .menu > * { animation: rise 0.4s ease-out backwards; }
+  body:not(.fx-off) .menu > :nth-child(2) { animation-delay: 0.08s; }
+  body:not(.fx-off) .menu > :nth-child(3) { animation-delay: 0.16s; }
+  body:not(.fx-off) .menu > :nth-child(4) { animation-delay: 0.24s; }
+  body:not(.fx-off) .title-screen h1 { animation: rise 0.6s ease-out, glow 2.8s ease-in-out 0.6s infinite; }
+
+  body:not(.fx-off) #overlay { animation: fade 0.2s ease-out; }
+  body:not(.fx-off) .modal { animation: open 0.28s cubic-bezier(0.2, 1.4, 0.4, 1); }
+  body:not(.fx-off) :is(.modal-body > p, .goods, .ranking tbody tr) { animation: rise 0.3s ease-out backwards; }
+  body:not(.fx-off) :is(.modal-body > p, .goods, .ranking tbody tr):nth-child(2) { animation-delay: 0.05s; }
+  body:not(.fx-off) :is(.modal-body > p, .goods, .ranking tbody tr):nth-child(3) { animation-delay: 0.1s; }
+  body:not(.fx-off) :is(.modal-body > p, .goods, .ranking tbody tr):nth-child(n+4) { animation-delay: 0.15s; }
+  body:not(.fx-off) .modal .badge { animation: open 0.6s cubic-bezier(0.2, 1.6, 0.4, 1); }
+  body:not(.fx-off) .modal .bough { animation: open 0.8s cubic-bezier(0.2, 1.6, 0.4, 1), float 2.5s ease-in-out 0.8s infinite; }
+  body:not(.fx-off) .goods em { animation: pulse 1s ease-in-out infinite; }
+
+  body:not(.fx-off) #log li:first-child { animation: slide 0.3s ease-out; }
+  body:not(.fx-off) .coin { animation: coin 0.18s linear infinite alternate; }
+  body:not(.fx-off) .banner { animation: banner 1.6s ease-out forwards; }
+}
+
+.banner { position: fixed; left: 50%; top: 34%; translate: -50% 0; z-index: 40; pointer-events: none; white-space: nowrap; font-family: var(--font-title); font-size: clamp(2rem, 7vw, 3.6rem); color: var(--gold); -webkit-text-stroke: 6px #14100E; paint-order: stroke fill; }
+@keyframes banner { 0% { scale: 0.4; opacity: 0; } 18% { scale: 1.12; opacity: 1; } 28%, 75% { scale: 1; opacity: 1; } 100% { translate: -50% -40px; opacity: 0; } }
+@keyframes rise { from { translate: 0 14px; opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes open { from { scale: 0.75; opacity: 0; } }
+@keyframes slide { from { translate: -30px 0; opacity: 0; } }
+@keyframes wobble { 25% { rotate: -7deg; } 75% { rotate: 7deg; } }
+@keyframes pulse { 50% { scale: 1.2; } }
+@keyframes float { 50% { translate: 0 -8px; } }
+@keyframes glow { 50% { text-shadow: 0 0 14px var(--accent), 0 0 44px var(--accent); } }
+@keyframes coin { from { transform: rotateY(-28deg); } to { transform: rotateY(28deg); } }

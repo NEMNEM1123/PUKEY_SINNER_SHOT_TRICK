@@ -1,5 +1,7 @@
 // 휴식 메뉴, 상점, 쪽지함, 상태 (DESIGN 3.7).
 import { el, modal } from '../ui/dom.js';
+import { play } from '../ui/sfx.js';
+import * as anim from '../ui/anim.js';
 import { buy, cursedOffer } from './shop.js';
 import { springsLeft, springMaxFor, handMaxFor, xpToNext, playerSetup, MAX_LEVEL } from './progress.js';
 
@@ -11,6 +13,7 @@ export function createMenu({ data, meta, save, say }) {
     meta.shop.hasNew = false;
     save();
     let message = '';
+    let before = meta.enkephalin;
     for (;;) {
       const cursed = cursedOffer(meta, data.shop);
       const slots = meta.shop.shelf.map((s) => ({ ...s, isNew: s.addedAt === meta.shop.stockCount }));
@@ -22,8 +25,11 @@ export function createMenu({ data, meta, save, say }) {
           type: 'button', class: `goods ${item.kind}`, 'data-item': id,
           style: item.color ? `border-color:var(${item.color})` : null,
           disabled: meta.enkephalin < item.price,
-          onclick: () => {
+          onclick: async (e) => {
+            if (chosen) return;
             chosen = id;
+            play('glass');
+            await anim.fly(e.currentTarget, document.querySelector('.wallet'));
             document.querySelector('[data-choice="bought"]').click();
           },
         },
@@ -34,8 +40,9 @@ export function createMenu({ data, meta, save, say }) {
         el('strong', {}, item.price ? `${item.price}` : '무료'));
       }));
       for (let i = slots.length; i < data.shop.shelfMax; i++) goods.append(el('div', { class: 'goods empty' }, '빈 칸'));
-      await modal('상점', [
-        wallet(),
+      const purse = wallet();
+      const closed = modal('상점', [
+        purse,
         goods,
         !slots.length && el('p', {}, '진열대가 비어 있다. 이기면 새 잔향이 입고된다.'),
         message && el('p', {}, message),
@@ -43,8 +50,17 @@ export function createMenu({ data, meta, save, say }) {
         { label: '구매', value: 'bought', data: 'bought' },
         { label: '돌아간다', value: null },
       ], { background: data.assets.bg_shop });
+      if (before !== meta.enkephalin) {
+        const amount = el('span');
+        purse.replaceChildren(icon('enkephalin'), amount);
+        anim.countUp(amount, before, meta.enkephalin, (n) => ` ${n}`);
+        before = meta.enkephalin;
+      }
+      await closed;
       if (!chosen) return;
       const result = buy(meta, data.shop, chosen);
+      play(result.ok ? 'buy' : 'error');
+      if (result.ok) anim.banner(data.shop.items[chosen].name);
       message = !result.ok ? result.reason : result.note ? `${result.note.title}을(를) 얻었다.` : `${data.shop.items[chosen].name}을(를) 삼켰다.`;
       save();
     }
