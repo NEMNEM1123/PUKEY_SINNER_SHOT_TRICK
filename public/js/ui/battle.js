@@ -1,11 +1,12 @@
 // 한 라운드 진행 (스토리 모드). 규칙 계산은 core/, 그리기는 view.js 가 맡는다.
-import { $, el, modal, sleep } from './dom.js';
+import { $, el, modal } from './dom.js';
 import { cardIdOf } from '../core/cards.js';
 import {
   startTurn, rerollBottles, playCard, pickCount, pickable, pickGlasses, nextPicker, drinkAndResolve,
 } from '../core/rules.js';
 import { aiPlayCards, aiPick } from '../story/ai.js';
 import { play } from './sfx.js';
+import * as anim from './anim.js';
 
 /** 천국지옥: 돌아가는 동전을 멈춘다. 단계가 높을수록 느리게 돈다. */
 export function spinCoin(level) {
@@ -102,11 +103,13 @@ export function createBattle({ data, view, scene }) {
       return level;
     }
 
-    function opponentPicks() {
+    async function opponentPicks() {
       const chosen = aiPick(state, 'opponent', cfg.ai);
       const smash = state.turn.mods.opponent.smash;
-      pickGlasses(state, 'opponent', chosen);
       view.log(`${cfg.name}: ${chosen.map((i) => `${i + 1}번`).join(', ')} 잔을 ${smash ? '깼다' : '골랐다'}.`);
+      await anim.claim(chosen, 'opponent');
+      pickGlasses(state, 'opponent', chosen);
+      view.renderTable(state);
     }
 
     async function playerTurn() {
@@ -117,7 +120,7 @@ export function createBattle({ data, view, scene }) {
         if (input.card !== undefined) await useCard(input.card);
         else if (input.button === 'next') {
           state.turn.locked.player = true;
-          opponentPicks();
+          await opponentPicks();
         }
       }
       const selected = [];
@@ -133,14 +136,18 @@ export function createBattle({ data, view, scene }) {
           if (at >= 0) selected.splice(at, 1);
           else selected.push(input.glass);
           if (selected.length === pickCount(state, 'player')) {
-            pickGlasses(state, 'player', selected);
+            view.renderTable(state, { selected });
+            view.buttons([]);
             scene.dante?.();
+            await anim.claim(selected, 'player');
+            pickGlasses(state, 'player', selected);
           }
         }
       }
     }
 
     view.clearLog();
+    view.resetScore();
     while (!state.result) {
       const options = (await hooks.beforeTurn?.(state)) ?? {};
       startTurn(state, data, options);
@@ -175,12 +182,20 @@ export function createBattle({ data, view, scene }) {
       }
       scene.idle?.();
       await playerTurn();
-      while (nextPicker(state) === 'opponent') opponentPicks();
+      while (nextPicker(state) === 'opponent') await opponentPicks();
 
       view.renderTable(state);
       view.renderHand(state);
       view.prompt('건배!');
-      await sleep(600);
+      const picks = { player: [], opponent: [] };
+      const broken = [];
+      for (const who of ['player', 'opponent']) {
+        const list = state.turn.picked[who] ?? [];
+        if (state.turn.mods[who].smash) broken.push(...list);
+        else picks[who] = list;
+      }
+      await anim.settle(250);
+      await anim.drink(picks, broken);
 
       const info = drinkAndResolve(state);
       view.renderTable(state, { reveal: true });

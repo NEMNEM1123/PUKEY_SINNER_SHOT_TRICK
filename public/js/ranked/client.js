@@ -8,6 +8,7 @@ import { cardIdOf } from '../core/cards.js';
 import { api, getToken, getUser, accountDialog, syncSave } from '../account.js';
 import { rankBadge } from './badge.js';
 import { play } from '../ui/sfx.js';
+import * as anim from '../ui/anim.js';
 
 const data = await loadGameData();
 const view = createView(data);
@@ -102,6 +103,9 @@ function join(matchId) {
   let state = null;
   let lastSeq = 0;
   let lastPeek = '';
+  let shownRound = 0;
+  let drinking = false; // 마시는 동안에는 점수판을 바꾸지 않는다
+  let motions = [];
   let choosing = null; // 카드 대상 고르는 중
   let selected = [];
   let deadline = 0;
@@ -215,6 +219,8 @@ function join(matchId) {
     const text = describe(e);
     if (text) view.log(text);
     if (e.kind === 'card') scene.playCard(e.cardId);
+    if (e.kind === 'pick') motions.push({ kind: 'claim', indices: e.indices, who: e.by === 'you' ? 'player' : 'opponent' });
+    if (e.kind === 'drink') motions.push({ kind: 'drink' });
     if (e.kind === 'drink') scene.drinkEffect(e.drunk[0].some((g) => g.abv >= 5));
     if (e.kind === 'over') play(e.winner === 'you' ? 'win' : 'lose');
     if (e.kind === 'drink' && data.sprites[state.avatars.opp]) {
@@ -234,12 +240,20 @@ function join(matchId) {
     }
     closePanelOnce();
     renderOpponent();
+    if (state.round !== shownRound) {
+      shownRound = state.round;
+      view.resetScore();
+    }
+    motions = [];
     for (const e of state.events) {
       if (e.seq <= lastSeq) continue;
       lastSeq = e.seq;
       onEvent(e);
     }
+    const isDrink = motions.some((m) => m.kind === 'drink') && state.phase === 'result';
+    if (isDrink) drinking = true;
     render();
+    animate(isDrink);
     if (state.over) {
       const won = state.over.winner === 'you';
       const why = state.over.reason === 'normal' ? '' : state.over.reason === 'disconnect' ? ' (연결 끊김 몰수)' : ' (기권)';
@@ -250,6 +264,18 @@ function join(matchId) {
         state.practice ? el('p', { class: 'note' }, '연습 대결은 랭크에 반영되지 않습니다.') : rank,
       ].filter(Boolean));
     }
+  }
+
+  /** 화면을 그린 뒤에 잔 움직임을 입힌다. */
+  async function animate(isDrink) {
+    if (!isDrink) {
+      for (const m of motions) if (m.kind === 'claim') anim.claim(m.indices, m.who);
+      return;
+    }
+    const at = (side) => state.glasses.map((g, i) => (g.takenBy === side ? i : -1)).filter((i) => i >= 0);
+    await anim.drink({ player: at('you'), opponent: at('opp') }, at('broken'));
+    drinking = false;
+    if (!finished) render();
   }
 
   let closed = false;
@@ -304,7 +330,7 @@ function join(matchId) {
   function render() {
     const s = asState();
     const mine = state.toAct === 'you';
-    view.renderScore(s, { opponent: `${state.names.opp} ${'●'.repeat(state.opp.roundWins)}`, player: `나 ${'●'.repeat(state.you.roundWins)}` });
+    if (!drinking) view.renderScore(s, { opponent: `${state.names.opp} ${'●'.repeat(state.opp.roundWins)}`, player: `나 ${'●'.repeat(state.you.roundWins)}` });
     renderStatus();
     view.renderTable(s, { bottles: state.phase === 'reveal', selected, onGlass });
 

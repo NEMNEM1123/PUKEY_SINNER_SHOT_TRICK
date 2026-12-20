@@ -708,7 +708,7 @@ export function effectiveLevel(card, unlockedMax, intox, extraReq = 0) {
 | 2 | 상대 캐릭터 | `sprites/<id>/<id>_<상태>.webp`, 화면 가운데, 머리 기준점(`sprites.json`의 `anchor`)으로 정렬 |
 | 3 | 바 카운터 | `backgrounds/fg_counter.webp`, 화면 아래쪽 가로 전체. 캐릭터 허리 아래를 가린다 |
 | 4 | 술병·샷잔 | `bottles/bottle_<술 id>.webp` (술 공개 단계), `bottles/glass_shot.webp` × 3 (붓기 이후), `glass_broken.webp` (잔 깨기) |
-| 5 | 단테의 손 | CSS/SVG로 그린 검은 소매 + 흰 장갑 (에셋 없음, 단순 실루엣) |
+| 5 | 단테의 손 | SVG로 그린 검은 코트 소매 + 흰 장갑 (에셋 없음). 마실 때 잔을 함께 들어 올린다 |
 | 6 | UI | 점수판, 손패 카드, 대사창, 버튼 (CSS, 6.5) |
 | 7 | 화면 효과 | 취기 일렁임, 흰 테두리 번쩍임 (6.4) |
 
@@ -720,7 +720,7 @@ export function effectiveLevel(card, unlockedMax, intox, extraReq = 0) {
 | 하단 | 단테의 두 손, 손패 카드 줄 |
 | 오른쪽 | 점수판: 상대 / 단테 취기 "현재/최대", 경쟁 모드는 라운드 승수 |
 | 왼쪽 위 | 엔케팔린(`items/enkephalin.webp` 아이콘), 태엽(`items/clock_spring.webp` × 개수), 발동 중인 규칙 (스토리) / 남은 시간 (경쟁) |
-| 대사창 | 상대 이름 + 대사, 단테의 째깍 아이콘 |
+| 말풍선 | 상대 머리 옆에 이름 + 대사, 단테의 손 근처에 째깍 말풍선 |
 
 ### 6.2 캐릭터 스프라이트 사용
 
@@ -862,7 +862,9 @@ export function effectiveLevel(card, unlockedMax, intox, extraReq = 0) {
 
 **랭크 표시:** `rank_<n>.webp` 위에 등급 글자를 겹쳐 쓴다. 점수 막대는 다음 등급까지의 진행도.
 
-**대사창:** 화면 아래쪽 가로 띠, 상대 이름은 그 캐릭터의 죄악 색으로. 글자는 한 글자씩 출력 (클릭 시 전체 표시).
+**말풍선:** 상대 머리 옆에 띄운다. 상대 이름은 그 캐릭터의 죄악 색으로. 글자는 한 글자씩 출력 (클릭 시 전체 표시), 읽을 시간이 지나면 사라진다.
+
+**움직임:** 잔을 고르면 고른 쪽으로 끌려간다. 마실 때 잔이 입으로 올라가 기울어진다. 취기가 오르면 점수판 숫자와 막대가 차오르고 증가량이 떠오른다 (화면 효과를 끄면 생략).
 
 ## 7. 구현 단계 (Claude Code 작업 순서)
 

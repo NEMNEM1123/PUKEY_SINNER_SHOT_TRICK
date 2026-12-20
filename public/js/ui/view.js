@@ -2,6 +2,7 @@
 import { $, el } from './dom.js';
 import { cardIdOf } from '../core/cards.js';
 import { usableLevel, maxOf } from '../core/rules.js';
+import { gain } from './anim.js';
 
 export function createView(data) {
   const drinkName = (id) => data.drinks[id].name;
@@ -27,8 +28,16 @@ export function createView(data) {
     );
   }
 
+  const shown = {}; // 점수판에 마지막으로 보인 취기
+
   return {
     cardElement,
+
+    /** 새 라운드처럼 취기가 초기화될 때는 애니메이션 없이 그린다. */
+    resetScore() {
+      delete shown.player;
+      delete shown.opponent;
+    },
 
     renderScore(state, names) {
       $('#score').replaceChildren(...['opponent', 'player'].map((who) => {
@@ -43,6 +52,11 @@ export function createView(data) {
           state[who].statuses.map((s) => el('small', {}, `잔당 취기 ${s.perGlass > 0 ? '+' : ''}${s.perGlass} (${s.turns}턴)`)),
         );
       }));
+      ['opponent', 'player'].forEach((who, k) => {
+        const after = state[who].intox;
+        if (shown[who] !== undefined) gain($('#score').children[k], { before: shown[who], after, max: maxOf(state, who), who });
+        shown[who] = after;
+      });
     },
 
     /** 술병(공개 단계) 또는 샷잔 세 개를 그린다. */

@@ -2,13 +2,9 @@
 import { $, el, sleep } from './dom.js';
 import { pickOne, cryptoRng } from '../core/rng.js';
 import { play, soundOn, toggleSound } from './sfx.js';
+import { handsMarkup } from './hands.js';
 
 const FX_KEY = 'psst_fx';
-
-const HAND_SVG = `<svg viewBox="0 0 200 160" aria-hidden="true">
-  <path d="M0 160 L58 66 L112 96 L92 160 Z" fill="#0b0909" stroke="#3a322d" stroke-width="2"/>
-  <path d="M56 70 C62 50 80 34 96 30 L132 18 C142 16 146 27 137 32 L112 42 L150 34 C161 33 162 45 152 48 L119 57 L148 55 C158 56 156 67 147 68 L118 72 L135 74 C144 77 140 86 131 86 L112 96 Z" fill="#ece9e2" stroke="#1b1715" stroke-width="3" stroke-linejoin="round"/>
-</svg>`;
 
 export function createScene(data) {
   let opponentId = null;
@@ -21,7 +17,7 @@ export function createScene(data) {
   const wrap = $('#opp');
   const dialog = $('#dialog');
   $('#counter').src = data.assets.fg_counter;
-  $('#hands').innerHTML = `<div class="hand left">${HAND_SVG}</div><div class="hand right">${HAND_SVG}</div>`;
+  $('#hands').innerHTML = handsMarkup();
   document.body.classList.toggle('fx-off', !fxOn);
 
   const fxButton = $('#fx-toggle');
@@ -74,7 +70,16 @@ export function createScene(data) {
     return list?.length ? pickOne(list, cryptoRng) : '';
   }
 
-  /** 대사창에 한 글자씩 출력한다. 클릭하면 전부 보여준다. */
+  let fade = null;
+  let tickFade = null;
+
+  function hush() {
+    clearInterval(typing);
+    clearTimeout(fade);
+    dialog.classList.remove('show');
+  }
+
+  /** 말풍선에 한 글자씩 출력한다. 클릭하면 전부 보여준다. 읽을 시간이 지나면 사라진다. */
   function say(text) {
     if (!text) return;
     clearInterval(typing);
@@ -84,6 +89,11 @@ export function createScene(data) {
     const body = $('#line');
     let n = 0;
     body.textContent = '';
+    clearTimeout(fade);
+    dialog.classList.remove('show');
+    void dialog.offsetWidth;
+    dialog.classList.add('show');
+    fade = setTimeout(() => dialog.classList.remove('show'), 3500 + text.length * 90);
     typing = setInterval(() => {
       body.textContent = text.slice(0, ++n);
       if (n >= text.length) clearInterval(typing);
@@ -97,9 +107,11 @@ export function createScene(data) {
   function dante() {
     const tick = $('#tick');
     tick.textContent = '(째깍, 째깍)';
-    tick.classList.remove('pulse');
+    clearTimeout(tickFade);
+    tick.classList.remove('show');
     void tick.offsetWidth;
-    tick.classList.add('pulse');
+    tick.classList.add('show');
+    tickFade = setTimeout(() => tick.classList.remove('show'), 1600);
   }
 
   return {
@@ -131,8 +143,7 @@ export function createScene(data) {
       ratio = 0;
       show('idle_0');
       $('#vignette').style.opacity = 0;
-      $('#line').textContent = '';
-      $('#speaker').textContent = '';
+      hush();
     },
 
     /** 취기에 따라 상대 그림과 화면 가장자리 효과를 맞춘다. */
