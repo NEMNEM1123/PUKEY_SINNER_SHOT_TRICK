@@ -7,7 +7,7 @@ import {
 import { aiPlayCards, aiPick } from '../story/ai.js';
 
 /** 천국지옥: 돌아가는 동전을 멈춘다. 단계가 높을수록 느리게 돈다. */
-function spinCoin(level) {
+export function spinCoin(level) {
   const period = 90 / [1, 0.5, 0.25, 0.1][level - 1];
   let face = 'water';
   const label = el('div', { class: 'coin water' }, '해장수 −3');

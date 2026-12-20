@@ -59,7 +59,7 @@ export function createView(data) {
       }
       table.replaceChildren(...t.glasses.map((g, i) => {
         const seen = reveal ? g : t.known.player[i];
-        const owner = g.takenBy === 'player' ? '단테' : g.takenBy === 'opponent' ? '상대' : g.takenBy === 'broken' ? '깨짐' : '';
+        const owner = g.takenBy === 'player' ? '나' : g.takenBy === 'opponent' ? '상대' : g.takenBy === 'broken' ? '깨짐' : '';
         const asset = data.assets[g.takenBy === 'broken' ? 'glass_broken' : 'glass_shot'];
         return el('button', {
           type: 'button',

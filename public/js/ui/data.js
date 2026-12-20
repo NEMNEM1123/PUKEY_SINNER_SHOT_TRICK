@@ -6,11 +6,12 @@ export async function loadJson(path) {
 }
 
 export async function loadGameData() {
-  const names = ['drinks', 'cards', 'opponents', 'rules', 'shop', 'assets', 'sprites'];
+  const names = ['drinks', 'cards', 'cards_ranked', 'opponents', 'rules', 'shop', 'assets', 'sprites'];
   const files = await Promise.all(names.map((n) => loadJson(`data/${n}.json`)));
   const data = Object.fromEntries(names.map((n, i) => [n, files[i]]));
   const ids = Object.keys(data.opponents);
   const lines = await Promise.all(ids.map((id) => loadJson(`data/dialogue/${id}.json`)));
   data.dialogue = Object.fromEntries(ids.map((id, i) => [id, lines[i]]));
+  data.cards = { ...data.cards, ...data.cards_ranked };
   return data;
 }

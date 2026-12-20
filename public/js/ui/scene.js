@@ -52,6 +52,7 @@ export function createScene(data) {
 
   function flashState(state, ms) {
     clearTimeout(hold);
+    current = '';
     show(state);
     hold = setTimeout(() => {
       hold = null;
@@ -95,6 +96,7 @@ export function createScene(data) {
   return {
     line,
     dante,
+    pose: flashState,
 
     setBackground(id) {
       $('#bg').src = data.assets[id];

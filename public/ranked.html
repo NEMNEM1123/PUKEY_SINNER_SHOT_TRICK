@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>경쟁 모드 - PSST</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/battle.css">
+</head>
+<body class="battle-page">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="shake1"><feTurbulence baseFrequency="0.02" seed="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter>
+    <filter id="shake2"><feTurbulence baseFrequency="0.02" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter>
+    <filter id="shake3"><feTurbulence baseFrequency="0.02" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
+  </svg>
+  <div id="scene">
+    <img id="bg" alt="">
+    <div id="opp"></div>
+    <img id="counter" alt="">
+    <div id="counter-fill"></div>
+    <div id="table"></div>
+    <aside id="status"></aside>
+    <aside id="score"></aside>
+    <div id="hands"></div>
+    <ul id="log"></ul>
+    <div id="vignette"></div>
+    <div id="flash"></div>
+    <button type="button" id="fx-toggle"></button>
+  </div>
+  <div id="dialog"><b id="speaker"></b><span id="line"></span><i id="tick"></i></div>
+  <div id="tray">
+    <p id="prompt"></p>
+    <div id="buttons"></div>
+    <div id="hand"></div>
+  </div>
+  <div id="overlay" hidden></div>
+  <script type="module" src="js/ranked/client.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "peek":          { "name": "엿보기",       "ranked": true, "category": "info",  "instant": false, "target": null, "levels": [{ "req": 3,  "text": "상대 손패 2장을 무작위로 본다" }] },
+  "full_peek":     { "name": "속셈 읽기",    "ranked": true, "category": "info",  "instant": false, "target": null, "levels": [{ "req": 15, "text": "상대 손패를 전부 본다" }] },
+  "confiscate":    { "name": "압수",         "ranked": true, "category": "block", "instant": false, "target": null, "levels": [{ "req": 6,  "text": "상대 손패 1장을 무작위로 버리게 한다" }] },
+  "purge":         { "name": "대청소",       "ranked": true, "category": "block", "instant": false, "target": "hand", "levels": [{ "req": 18, "text": "상대 손패 2장을 버리게 한다. 엿본 카드는 고를 수 있다" }] },
+  "nullify":       { "name": "무효화",       "ranked": true, "category": "react", "instant": false, "target": null, "reaction": true, "levels": [{ "req": 8,  "text": "상대가 방금 쓴 카드의 효과를 없앤다" }] },
+  "reflect":       { "name": "되받아치기",   "ranked": true, "category": "react", "instant": false, "target": null, "reaction": true, "levels": [{ "req": 20, "text": "착란의 종·입맞춤·축복의 대상을 상대 자신으로 바꾼다" }] },
+  "swap_order":    { "name": "순서 뒤집기",  "ranked": true, "category": "flow",  "instant": false, "target": null, "levels": [{ "req": 10, "text": "이번 턴 선/후 선택 순서를 바꾼다" }] },
+  "shuffle_again": { "name": "다시 섞기",    "ranked": true, "category": "flow",  "instant": false, "target": null, "levels": [{ "req": 5,  "text": "세 잔을 다시 섞는다. 확인한 정보가 무의미해진다" }] }
+}

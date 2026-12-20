@@ -1,7 +1,7 @@
 // 상대 AI. DOM 을 쓰지 않으므로 경쟁 모드의 연습 상대로도 쓴다.
 // cfg = opponents.json 의 ai: { weak, strong, cardUse, cooloffAt }
 import { cryptoRng, pickOne } from '../core/rng.js';
-import { cardIdOf, otherSide } from '../core/cards.js';
+import { cardIdOf } from '../core/cards.js';
 import { playCard, usableLevel, pickable, pickCount, maxOf } from '../core/rules.js';
 
 /** AI 가 아는 잔 내용. '파우스트는 알고 있습니다' 때 상대는 전부 안다. */
@@ -47,7 +47,7 @@ export function aiPick(state, who, cfg, rng = cryptoRng) {
 }
 
 /** 카드 하나를 지금 쓸지 판단한다. 쓰면 { target, face }, 아니면 null. */
-function decide(state, data, who, id, level, cfg, rng) {
+export function decide(state, data, who, id, level, cfg, rng) {
   const side = state[who];
   const t = state.turn;
   const known = knowledge(state, who);
@@ -117,4 +117,3 @@ export function aiPlayCards(state, data, who, cfg, rng = cryptoRng) {
   return used;
 }
 
-export { otherSide };
