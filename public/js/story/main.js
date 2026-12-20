@@ -175,7 +175,7 @@ async function finishRound({ result, book, canto, round, levelBefore, endIntox }
     if (gameOver) {
       await modal(`엔딩: ${ENDINGS.spring_out}`, '태엽이 다 풀렸다. 레벨과 엔케팔린, 해금은 남는다. 칸토 1부터 다시 시작한다.', [{ label: '눈을 뜬다', value: true }]);
     } else {
-      await modal('패배', `태엽을 감아 시간을 되돌린다. 칸토 1부터 다시 시작한다. 남은 태엽 ${springsLeft(meta)}개.`, [{ label: '눈을 뜬다', value: true }]);
+      await modal('패배', `태엽을 감아 되돌린다. 남은 태엽 ${springsLeft(meta)}개.`, [{ label: '눈을 뜬다', value: true }]);
     }
     return;
   }

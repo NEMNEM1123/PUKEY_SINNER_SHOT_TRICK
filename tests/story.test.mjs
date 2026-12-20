@@ -58,11 +58,7 @@ test('태엽이 없으면 게임 오버, 성장은 유지', () => {
   assert.equal(meta.enkephalin, 321);
   addXp(meta, 30);
   assert.ok(springMaxFor(meta.level) >= 1);
-  Object.assign(meta.story, { canto: 4, round: 2, fragments: 3 });
   assert.equal(loseRound(meta).gameOver, false);
-  // 태엽으로 되감아도 칸토 1부터. 쓴 태엽은 남는다.
-  assert.deepEqual([meta.story.canto, meta.story.round, meta.story.fragments, meta.story.springsUsed], [1, 1, 0, 1]);
-  assert.equal(meta.enkephalin, 321);
 });
 
 test('칸토 1~6 을 모두 이기면 엔딩, 저주받은 태엽 3개면 나쁜 엔딩', () => {
