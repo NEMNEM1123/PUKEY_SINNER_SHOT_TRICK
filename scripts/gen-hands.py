@@ -1,6 +1,7 @@
 """단테의 손 이미지를 ComfyUI 로 만든다. ART 폴더의 설정은 읽기만 한다.
 
   python scripts/gen-hands.py gen <ART 폴더> <후보 저장 폴더> [장수]
+  python scripts/gen-hands.py i2i <ART 폴더> <밑그림.png> <후보 저장 폴더> [장수]
   python scripts/gen-hands.py pick <후보.png>   # 손 하나만 남기고 배경 제거 후 public/assets/hands/hand.webp
 """
 import json
@@ -15,22 +16,30 @@ COMFY = "http://127.0.0.1:8188"
 REPO = Path(__file__).resolve().parent.parent
 
 POSITIVE = (
-    "(one white glove:1.4), (white cloth gloved left hand:1.3), back of the hand, (open hand:1.4), "
-    "(all five fingers extended:1.4), (spread fingers:1.2), palm facing away, relaxed flat hand, "
-    "wrist, black coat sleeve with dark red cuff, forearm entering from the bottom edge, "
-    "first-person view, pov hands, out of frame body, limbusstyle, masterpiece, best quality, "
-    "anime illustration, cel shading, clean bold lineart, flat plain grey background"
+    "(hand focus:1.3), a single gloved hand, (white cloth glove:1.3), hand resting on a counter, "
+    "side view, thumb on top, fingers gently curled as if holding a small glass, calm relaxed pose, "
+    "soft cel shading, soft fabric wrinkles, glove seams, "
+    "white shirt cuff, dark red coat cuff, black coat sleeve with one gold button, limbusstyle, "
+    "masterpiece, best quality, anime illustration, cel shading, clean bold lineart, "
+    "flat plain grey background"
 )
 NEGATIVE = (
-    "(pointing:1.6), (index finger raised:1.6), fist, clenched hand, (black gloves:1.5), (coin:1.5), "
-    "(button on hand:1.4), gem, sparkle, floating object, ribbon, scarf, white cloth strip, nsfw, 1girl, "
-    "1boy, person, face, torso, two hands, multiple hands, extra fingers, missing fingers, fused fingers, "
-    "six fingers, bad hands, bare skin, holding, glass, table, text, watermark, signature, "
-    "worst quality, low quality, lowres, blurry, monochrome, sketch, scenery, shadow"
+    "glass, cup, bottle, holding object, open palm, spread fingers, black gloves, nsfw, person, face, "
+    "torso, two hands, multiple hands, extra fingers, six fingers, bad hands, bare skin, text, "
+    "watermark, signature, worst quality, low quality, lowres, blurry, sketch, scenery"
 )
 
 
-def generate(art: Path, out: Path, count: int) -> None:
+def img2img(art: Path, sketch: Path, out: Path, count: int) -> None:
+    """밑그림의 자세를 유지한 채 화풍을 입힌다. denoise 가 낮을수록 밑그림에 가깝다."""
+    with sketch.open("rb") as f:
+        name = requests.post(f"{COMFY}/upload/image", files={"image": ("psst_hand_sketch.png", f, "image/png")},
+                             data={"overwrite": "true"}, timeout=60).json()["name"]
+    levels = (0.55, 0.64, 0.72)
+    generate(art, out, count, load=name, denoise=[levels[i % len(levels)] for i in range(count)])
+
+
+def generate(art: Path, out: Path, count: int, load: str | None = None, denoise=None) -> None:
     base = json.loads((art / "base_api.json").read_text(encoding="utf-8"))
     style = json.loads((art / "lora_config.json").read_text(encoding="utf-8")).get("style_lora") or {}
     out.mkdir(parents=True, exist_ok=True)
@@ -46,6 +55,10 @@ def generate(art: Path, out: Path, count: int) -> None:
             wf["11"]["inputs"].update(lora_name=style["lora"], strength_model=0.25, strength_clip=0.25)
             wf["2"]["inputs"]["lora_name"] = style["lora"]
         wf["8"]["inputs"]["filename_prefix"] = "psst_hand"
+        if load:  # 빈 그림 대신 밑그림에서 시작한다
+            wf["9"] = {"class_type": "LoadImage", "inputs": {"image": load}}
+            wf["5"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["9", 0], "vae": ["1", 2]}}
+            wf["6"]["inputs"]["denoise"] = denoise[i - 1]
         r = requests.post(f"{COMFY}/prompt", json={"prompt": wf}, timeout=30)
         if r.status_code != 200:
             sys.exit(f"ComfyUI 오류: {r.text}")
@@ -63,37 +76,6 @@ def generate(art: Path, out: Path, count: int) -> None:
             print("저장:", path)
 
 
-# 고른 그림(seed 1455324789)에는 위쪽에 손이 하나 더 있고, 쓰는 손의 손가락이 그 소매 앞에 겹쳐 있다.
-# 상자 안을 지우되 손가락 다각형은 남긴다. 좌표는 원본 픽셀.
-ERASE = {
-    "seed2393620692": {
-        "boxes": [(0, 0, 832, 600), (366, 600, 527, 692)],
-        "keep": [
-            [(340, 700), (343, 657), (351, 647), (362, 647), (370, 656), (377, 678), (383, 700)],
-            [(454, 700), (465, 672), (473, 646), (482, 633), (492, 629), (501, 633), (506, 644), (502, 676), (497, 700)],
-        ],
-    },
-}
-
-
-def erase_extra(solid, source: Path):
-    from PIL import Image, ImageDraw
-    import numpy as np
-
-    for seed, rule in ERASE.items():
-        if seed not in source.stem:
-            continue
-        height, width = solid.shape
-        gone = Image.new("1", (width, height), 0)
-        draw = ImageDraw.Draw(gone)
-        for x0, y0, x1, y1 in rule["boxes"]:
-            draw.rectangle((x0, y0, x1 - 1, y1 - 1), fill=1)
-        for polygon in rule["keep"]:
-            draw.polygon(polygon, fill=0)
-        solid = solid & ~np.array(gone)
-    return solid
-
-
 def pick(source: Path) -> None:
     import numpy as np
     from PIL import Image, ImageFilter
@@ -107,7 +89,6 @@ def pick(source: Path) -> None:
     labels, _ = ndimage.label(close)
     edge = np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
     solid = ~np.isin(labels, edge[edge > 0])
-    solid = erase_extra(solid, source)
     # 떨어져 남은 조각은 버리고 가장 큰 덩어리(손)만 남긴다.
     parts, count = ndimage.label(solid)
     if count > 1:
@@ -126,5 +107,7 @@ def pick(source: Path) -> None:
 if __name__ == "__main__":
     if sys.argv[1] == "gen":
         generate(Path(sys.argv[2]), Path(sys.argv[3]), int(sys.argv[4]) if len(sys.argv) > 4 else 6)
+    elif sys.argv[1] == "i2i":
+        img2img(Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]), int(sys.argv[5]) if len(sys.argv) > 5 else 9)
     else:
         pick(Path(sys.argv[2]))
