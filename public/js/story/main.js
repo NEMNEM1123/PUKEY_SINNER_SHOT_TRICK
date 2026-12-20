@@ -14,6 +14,7 @@ import { syncSave, queueSync } from '../account.js';
 import {
   ENDINGS, addXp, playerSetup, opponentSetup, opponentForCanto, rerollCost, drawRule, roundReward,
   winRound, loseRound, springsLeft, addEnkephalin, MAX_ENKEPHALIN,
+  springMaxFor, xpToNext, MAX_LEVEL,
 } from './progress.js';
 
 const data = await loadGameData();
@@ -56,6 +57,7 @@ function renderStatus(rules = []) {
 
 async function playRound() {
   const { canto, round, talked } = meta.story;
+  const levelBefore = meta.level;
   const setup = playerSetup(meta, data);
   const state = createRound({ player: setup.player, opponent: opponentSetup(data, cfg.id, round), pool: setup.pool });
   if (talked) {
@@ -142,10 +144,27 @@ async function playRound() {
   };
 
   const result = await battle(state, cfg, hooks);
-  return { result, book, canto, round };
+  return { result, book, canto, round, levelBefore };
 }
 
-async function finishRound({ result, book, canto, round }) {
+/** 승리 뒤에 보여주는 성장 현황. */
+function showGrowth(levelBefore) {
+  const max = meta.level >= MAX_LEVEL;
+  const need = xpToNext(meta.level);
+  const row = (label, value) => el('div', { class: 'stat' }, el('span', {}, label), el('b', {}, value));
+  return modal('성장 현황', [
+    meta.level > levelBefore
+      ? el('p', { class: 'levelup' }, `레벨 업! Lv.${levelBefore} → Lv.${meta.level}`)
+      : el('p', { class: 'note' }, '이번 라운드에는 레벨이 오르지 않았다.'),
+    row('현재 레벨', `Lv.${meta.level}${max ? ' (최대)' : ''}`),
+    row('경험치', max ? '최대' : `${meta.xp} / ${need}`),
+    el('div', { class: 'progress' }, el('div', { style: `width:${max ? 100 : (meta.xp / need) * 100}%` })),
+    row('최대 취기', String(playerSetup(meta, data).player.maxIntox)),
+    row('남은 되돌림', springMaxFor(meta.level) ? `${springsLeft(meta)} / ${springMaxFor(meta.level)}회` : '없음 (Lv.3부터)'),
+  ], [{ label: '계속', value: true }], { dim: true });
+}
+
+async function finishRound({ result, book, canto, round, levelBefore }) {
   if (result === 'draw') {
     await modal('무승부', '둘 다 쓰러졌다. 같은 라운드를 다시 한다.', [{ label: '계속', value: true, data: 'fight' }]);
     return;
@@ -176,9 +195,9 @@ async function finishRound({ result, book, canto, round }) {
   await modal(overkill ? '오버킬 승리' : '승리', [
     earned,
     el('p', { class: 'note' }, `보유 ${meta.enkephalin}${meta.enkephalin >= MAX_ENKEPHALIN ? ' (최대)' : ''}`),
-    el('p', {}, `레벨 ${meta.level}`),
     el('p', {}, `상점에 새 상품 ${added.length}개`),
-  ], [{ label: '계속', value: true }]);
+  ], [{ label: '계속', value: true }], { dim: true });
+  await showGrowth(levelBefore);
 
   if (cantoCleared) {
     await scene.clear?.();

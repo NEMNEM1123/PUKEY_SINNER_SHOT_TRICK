@@ -290,3 +290,10 @@
 
 /* 배경 그림이 있는 창은 불투명하게: 창을 넘길 때 뒤의 대결 화면이 비치지 않는다. */
 #overlay.solid { background-color: var(--bg); animation: none !important; }
+
+/* 승리 결과와 성장 현황: 배경을 어둡게 */
+#overlay.dim { background: rgba(0, 0, 0, 0.88); }
+.stat { display: flex; justify-content: space-between; gap: 16px; width: min(280px, 100%); margin: 0 auto; }
+.stat b { color: var(--gold); }
+.modal .progress { margin: 0 auto; }
+.levelup { font-family: var(--font-title); font-size: 1.5rem; color: var(--gold); }
