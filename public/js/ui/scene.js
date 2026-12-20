@@ -1,6 +1,7 @@
 // 대결 화면의 레이어, 상대 스프라이트 상태, 대사, 화면 효과 (DESIGN 6장).
 import { $, el, sleep } from './dom.js';
 import { pickOne, cryptoRng } from '../core/rng.js';
+import { play, soundOn, toggleSound } from './sfx.js';
 
 const FX_KEY = 'psst_fx';
 
@@ -32,6 +33,14 @@ export function createScene(data) {
     labelFx();
   });
   labelFx();
+
+  const soundButton = $('#sound-toggle');
+  const labelSound = () => { soundButton.textContent = `소리 ${soundOn() ? '켜짐' : '꺼짐'}`; };
+  soundButton.addEventListener('click', () => {
+    toggleSound();
+    labelSound();
+  });
+  labelSound();
 
   /** 상태 그림을 150ms 크로스페이드로 바꾼다. */
   function show(state) {
@@ -98,6 +107,17 @@ export function createScene(data) {
     dante,
     pose: flashState,
 
+    /** 마신 뒤의 소리와 번쩍임 (경쟁 모드). */
+    drinkEffect(strong) {
+      play('drink');
+      if (!strong) return;
+      play('strong');
+      const flash = $('#flash');
+      flash.classList.remove('on');
+      void flash.offsetWidth;
+      flash.classList.add('on');
+    },
+
     setBackground(id) {
       $('#bg').src = data.assets[id];
     },
@@ -139,6 +159,7 @@ export function createScene(data) {
     },
 
     async playCard(cardId) {
+      play('card');
       const img = el('img', { class: 'card-zoom', src: data.assets[`card_${cardId}`], alt: '' });
       $('#scene').append(img);
       await sleep(600);
@@ -147,7 +168,9 @@ export function createScene(data) {
 
     async afterTurn(info, state) {
       const strong = (who) => info.drunk[who].some((g) => g.abv >= 5);
+      play('drink');
       if (strong('player')) {
+        play('strong');
         const flash = $('#flash');
         flash.classList.remove('on');
         void flash.offsetWidth;
@@ -159,11 +182,13 @@ export function createScene(data) {
       clearTimeout(hold);
       hold = null;
       if (oppOut || state.result === 'draw') {
+        play('win');
         show('lose');
         say(line('lose'));
         await sleep(1800);
         show('defeat');
       } else if (playerOut) {
+        play('lose');
         show('win');
         say(line('win'));
       } else if (info.drunk.opponent.length) {

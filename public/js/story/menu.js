@@ -33,9 +33,11 @@ export function createMenu({ data, meta, save, say }) {
         el('small', {}, item.desc),
         el('strong', {}, item.price ? `${item.price}` : '무료'));
       }));
+      for (let i = slots.length; i < data.shop.shelfMax; i++) goods.append(el('div', { class: 'goods empty' }, '빈 칸'));
       await modal('상점', [
         wallet(),
-        slots.length ? goods : el('p', {}, '진열대가 비어 있다. 이기면 새 잔향이 입고된다.'),
+        goods,
+        !slots.length && el('p', {}, '진열대가 비어 있다. 이기면 새 잔향이 입고된다.'),
         message && el('p', {}, message),
       ], [
         { label: '구매', value: 'bought', data: 'bought' },

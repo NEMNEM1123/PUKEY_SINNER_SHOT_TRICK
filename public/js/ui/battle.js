@@ -5,6 +5,7 @@ import {
   startTurn, rerollBottles, playCard, pickCount, pickable, pickGlasses, nextPicker, drinkAndResolve,
 } from '../core/rules.js';
 import { aiPlayCards, aiPick } from '../story/ai.js';
+import { play } from './sfx.js';
 
 /** 천국지옥: 돌아가는 동전을 멈춘다. 단계가 높을수록 느리게 돈다. */
 export function spinCoin(level) {
@@ -128,6 +129,7 @@ export function createBattle({ data, view, scene }) {
         if (input.card !== undefined) await useCard(input.card);
         else if (input.glass !== undefined && pickable(state, 'player').includes(input.glass)) {
           const at = selected.indexOf(input.glass);
+          play('glass');
           if (at >= 0) selected.splice(at, 1);
           else selected.push(input.glass);
           if (selected.length === pickCount(state, 'player')) {

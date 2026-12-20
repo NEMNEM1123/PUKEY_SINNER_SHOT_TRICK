@@ -7,6 +7,7 @@ import { spinCoin } from '../ui/battle.js';
 import { cardIdOf } from '../core/cards.js';
 import { api, getToken, getUser, accountDialog, syncSave } from '../account.js';
 import { rankBadge } from './badge.js';
+import { play } from '../ui/sfx.js';
 
 const data = await loadGameData();
 const view = createView(data);
@@ -214,6 +215,8 @@ function join(matchId) {
     const text = describe(e);
     if (text) view.log(text);
     if (e.kind === 'card') scene.playCard(e.cardId);
+    if (e.kind === 'drink') scene.drinkEffect(e.drunk[0].some((g) => g.abv >= 5));
+    if (e.kind === 'over') play(e.winner === 'you' ? 'win' : 'lose');
     if (e.kind === 'drink' && data.sprites[state.avatars.opp]) {
       const out = state.opp.intox >= state.opp.max ? 'defeat' : state.you.intox >= state.you.max ? 'win'
         : e.drunk[1].some((g) => g.abv >= 5) ? 'strong' : 'weak';
@@ -292,6 +295,7 @@ function join(matchId) {
       return render();
     }
     if (state.phase !== 'pick' || state.toAct !== 'you' || !state.pickable.includes(i)) return;
+    play('glass');
     selected = selected.includes(i) ? selected.filter((x) => x !== i) : [...selected, i];
     if (selected.length === state.pickCount) send(state.pickCount === 1 ? { type: 'pick_glass', index: i } : { type: 'pick_glass', indices: selected });
     render();
