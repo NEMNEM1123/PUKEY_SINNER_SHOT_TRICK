@@ -2,6 +2,7 @@
 // 다른 창(#overlay)이 떠 있어도 부딪히지 않게 자기 레이어를 따로 쓴다.
 import { el } from './dom.js';
 import { play, soundOn, setSound, volume, setVolume } from './sfx.js';
+import { musicOn, setMusic, musicVolume, setMusicVolume } from './music.js';
 
 const FX = 'psst_fx';
 const TEXT = 'psst_text';
@@ -54,6 +55,14 @@ export function openSettings() {
     });
     slider.addEventListener('change', () => play('glass'));
 
+    const musicSlider = el('input', { type: 'range', min: 0, max: 100, step: 5, 'data-setting': 'music-volume' });
+    musicSlider.value = Math.round(musicVolume() * 100);
+    const musicPercent = el('b', {}, `${musicSlider.value}%`);
+    musicSlider.addEventListener('input', () => {
+      setMusicVolume(musicSlider.value / 100);
+      musicPercent.textContent = `${musicSlider.value}%`;
+    });
+
     const speed = el('select', { 'data-setting': 'text' },
       [['slow', '느리게'], ['normal', '보통'], ['fast', '빠르게'], ['instant', '한 번에']]
         .map(([value, label]) => el('option', { value }, label)));
@@ -74,6 +83,8 @@ export function openSettings() {
         el('div', { class: 'modal-body' },
           row('소리', toggle('sound', soundOn, setSound)),
           row('음량', el('span', { class: 'volume' }, slider, percent)),
+          row('배경음악', toggle('music', musicOn, setMusic)),
+          row('음악 음량', el('span', { class: 'volume' }, musicSlider, musicPercent)),
           row('화면 효과', toggle('fx', fxOn, (on) => {
             localStorage.setItem(FX, on ? 'on' : 'off');
             applyFx();

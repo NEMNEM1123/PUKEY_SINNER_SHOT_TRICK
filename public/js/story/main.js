@@ -4,6 +4,7 @@ import { loadGameData, loadJson } from '../ui/data.js';
 import { createView } from '../ui/view.js';
 import { createScene } from '../ui/scene.js';
 import { createBattle } from '../ui/battle.js';
+import { playMusic } from '../ui/music.js';
 import { springBreak } from '../ui/springbreak.js';
 import { animateXp } from '../ui/xpbar.js';
 import { createCutscene } from '../ui/cutscene.js';
@@ -31,8 +32,14 @@ const battle = createBattle({ data, view, scene });
 const cutscene = createCutscene(data);
 
 /** 대화 장면. opponent 를 주지 않으면 상대 그림 없이 해설과 단테만 나온다. */
-const talk = (lines, opponent = null) =>
-  cutscene(lines, { opponent, background: meta.story.lost ? 'bg_bus' : 'bg_bar' });
+let mood = 'lounge';
+const setMood = (name) => { mood = name; playMusic(name); };
+const talk = async (lines, opponent = null) => {
+  const before = mood;
+  setMood('somber');
+  await cutscene(lines, { opponent, background: meta.story.lost ? 'bg_bus' : 'bg_bar' });
+  setMood(before);
+};
 /** 한 번만 보여주는 장면: 본 기록은 저장에 남는다. */
 async function talkOnce(key, lines, opponent) {
   if (meta.story.seen.includes(key)) return;
@@ -194,7 +201,9 @@ async function finishRound({ result, book, canto, round, levelBefore, endIntox }
     await springBreak(data, { total, left });
     if (gameOver) {
       await talk(data.story.endings.spring_out);
+      setMood('somber');
       await showEnding(data, 'spring_out', meta.endings.length);
+      setMood('lounge');
       await modal('처음부터', '레벨과 최대 취기만 남고, 엔케팔린도 삼킨 잔향도 모두 사라진다. 처음부터 다시 시작한다.', [{ label: '눈을 뜬다', value: true }]);
       // 처음부터 다시 시작하므로 이야기도 처음부터 다시 나온다.
       await talkOnce('prologue', data.story.prologue, 'don_quixote');
@@ -240,7 +249,9 @@ async function finishRound({ result, book, canto, round, levelBefore, endIntox }
   }
   if (ending) {
     await talk(data.story.endings[ending]);
+    setMood('somber');
     await showEnding(data, ending, meta.endings.length);
+    setMood('lounge');
   }
 }
 
@@ -305,6 +316,7 @@ if (starting) {
 }
 
 for (;;) {
+  setMood('lounge');
   loadOpponent();
   scene.setBackground('bg_bar');
   scene.setOpponent(cfg.id);
@@ -314,5 +326,8 @@ for (;;) {
   await menu(cfg.name);
   await scene.intro?.(meta.story.round === 1);
   view.clearLog();
-  await finishRound(await playRound());
+  setMood('battle');
+  const outcome = await playRound();
+  setMood('lounge');
+  await finishRound(outcome);
 }

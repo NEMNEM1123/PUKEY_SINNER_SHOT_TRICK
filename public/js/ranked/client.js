@@ -8,6 +8,7 @@ import { cardIdOf } from '../core/cards.js';
 import { api, getToken, getUser, accountDialog, syncSave } from '../account.js';
 import { rankBadge } from './badge.js';
 import { play } from '../ui/sfx.js';
+import { playMusic } from '../ui/music.js';
 import * as anim from '../ui/anim.js';
 
 const data = await loadGameData();
@@ -44,6 +45,7 @@ const closePanel = () => { $('#overlay').hidden = true; };
 const button = (label, onclick, action) => el('button', { type: 'button', class: 'btn', 'data-action': action, onclick }, label);
 
 async function lobby() {
+  playMusic('lounge');
   const me = await api('me');
   const select = el('select', {
     onchange: async (e) => {
@@ -103,6 +105,7 @@ function queue() {
 }
 
 function join(matchId) {
+  playMusic('battle');
   let state = null;
   let lastSeq = 0;
   let lastPeek = '';
@@ -123,6 +126,7 @@ function join(matchId) {
 
   function leave(title, body) {
     finished = true;
+    playMusic('lounge');
     clearInterval(clock);
     sessionStorage.removeItem(ROOM_KEY);
     modal(title, body, [{ label: '로비로', value: true }]).then(() => {

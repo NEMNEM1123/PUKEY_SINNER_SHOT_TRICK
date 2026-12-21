@@ -1,6 +1,7 @@
 // 타이틀 화면. 이미지 경로는 data/assets.json 에서 읽는다.
 import { accountDialog, getUser } from './account.js';
 import { openSettings } from './ui/settings.js';
+import { playMusic } from './ui/music.js';
 import { loadLocal } from './story/storage.js';
 import { difficultyOf } from './story/progress.js';
 
@@ -10,6 +11,7 @@ const assets = await fetch('data/assets.json').then((res) => {
 });
 
 document.getElementById('title-bg').src = assets.bg_title;
+playMusic('lounge');
 
 const account = document.getElementById('account');
 const label = () => { account.textContent = getUser() ? `계정: ${getUser().nickname}` : '로그인'; };
