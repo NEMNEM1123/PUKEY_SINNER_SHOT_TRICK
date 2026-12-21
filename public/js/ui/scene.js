@@ -2,8 +2,7 @@
 import { $, el, sleep } from './dom.js';
 import { pickOne, cryptoRng } from '../core/rng.js';
 import { play } from './sfx.js';
-import { openSettings, textDelay } from './settings.js';
-import { handsMarkup } from './hands.js';
+import { openSettings, textDelay, installSettingsHotkey } from './settings.js';
 
 export function createScene(data) {
   let opponentId = null;
@@ -12,12 +11,14 @@ export function createScene(data) {
   let current = '';
   let typing = null;
 
+  // 단테(경쟁 모드의 아바타)는 opponents.json 에 없다.
+  const foe = () => data.opponents[opponentId] ?? { name: '단테', color: '--gold' };
   const wrap = $('#opp');
   const dialog = $('#dialog');
   $('#counter').src = data.assets.fg_counter;
-  $('#hands').innerHTML = handsMarkup(data.assets.hand_glove);
 
   $('#settings').addEventListener('click', () => openSettings());
+  installSettingsHotkey();
 
   /** 상태 그림을 150ms 크로스페이드로 바꾼다. */
   function show(state) {
@@ -27,7 +28,7 @@ export function createScene(data) {
     wrap.style.setProperty('--ax', anchor.x / 768);
     wrap.style.setProperty('--ay', anchor.y / 1152);
     wrap.dataset.state = state;
-    const img = el('img', { src: states[state], alt: data.opponents[opponentId].name });
+    const img = el('img', { src: states[state], alt: foe().name });
     const old = [...wrap.children];
     wrap.append(img);
     requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('on')));
@@ -65,8 +66,8 @@ export function createScene(data) {
     if (!text) return;
     clearInterval(typing);
     const name = $('#speaker');
-    name.textContent = data.opponents[opponentId].name;
-    name.style.color = `var(${data.opponents[opponentId].color})`;
+    name.textContent = foe().name;
+    name.style.color = `var(${foe().color})`;
     const body = $('#line');
     let n = 0;
     body.textContent = '';
@@ -151,7 +152,7 @@ export function createScene(data) {
 
     rule(ruleId) {
       const index = data.rules.list[ruleId].line;
-      if (index === undefined || !data.opponents[opponentId].rules.includes(ruleId)) return;
+      if (index === undefined || !data.opponents[opponentId]?.rules.includes(ruleId)) return;
       play('rule');
       flashState('rule', 2000);
       say(data.dialogue[opponentId].rule[index]);

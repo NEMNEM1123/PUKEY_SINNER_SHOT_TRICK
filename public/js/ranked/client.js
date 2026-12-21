@@ -164,8 +164,10 @@ function join(matchId) {
     if (data.sprites[avatar]) {
       if (wrap.dataset.who !== avatar) scene.setOpponent(avatar);
     } else if (wrap.dataset.who !== 'dante') {
-      // 단테 그림은 없으므로 CSS 실루엣으로 대신한다.
-      wrap.replaceChildren(el('div', { class: 'clock-head' }, el('i', {}), el('i', {})));
+      // 단테 그림이 없을 때만 CSS 실루엣으로 대신한다.
+      wrap.replaceChildren(data.assets.dante_bust
+        ? el('img', { class: 'on dante', src: data.assets.dante_bust, alt: '단테' })
+        : el('div', { class: 'clock-head' }, el('i', {}), el('i', {})));
       wrap.removeAttribute('data-state');
     }
     wrap.dataset.who = data.sprites[avatar] ? avatar : 'dante';

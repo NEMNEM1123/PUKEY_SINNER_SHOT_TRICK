@@ -1,27 +1,43 @@
 // 스토리 모드: 휴식 메뉴 → 라운드 → 결과 → 저장.
 import { $, el, modal } from '../ui/dom.js';
-import { loadGameData } from '../ui/data.js';
+import { loadGameData, loadJson } from '../ui/data.js';
 import { createView } from '../ui/view.js';
 import { createScene } from '../ui/scene.js';
 import { createBattle } from '../ui/battle.js';
+import { createCutscene } from '../ui/cutscene.js';
+import { showEnding } from '../ui/ending.js';
 import { play } from '../ui/sfx.js';
 import * as anim from '../ui/anim.js';
 import { createRound } from '../core/rules.js';
+import { pickOne, cryptoRng } from '../core/rng.js';
 import { createMenu } from './menu.js';
 import { restock } from './shop.js';
 import { loadLocal, saveLocal } from './storage.js';
 import { syncSave, queueSync } from '../account.js';
 import {
-  ENDINGS, addXp, playerSetup, opponentSetup, opponentForCanto, rerollCost, drawRule, roundReward,
-  winRound, loseRound, springsLeft, addEnkephalin, MAX_ENKEPHALIN,
-  springMaxFor, xpToNext, MAX_LEVEL, newStory,
+  addXp, playerSetup, opponentSetup, opponentForCanto, rerollCost, drawRule, roundReward,
+  winRound, loseRound, springsLeft, springTotal, addEnkephalin, MAX_ENKEPHALIN,
+  xpToNext, MAX_LEVEL, newStory, difficultyOf,
 } from './progress.js';
 
 const data = await loadGameData();
+data.story = await loadJson('data/story.json');
 const view = createView(data);
 for (const id of ['bg_bar', 'bg_bus', 'bg_shop', 'bg_title']) new Image().src = data.assets[id];
 const scene = createScene(data);
 const battle = createBattle({ data, view, scene });
+const cutscene = createCutscene(data);
+
+/** 대화 장면. opponent 를 주지 않으면 상대 그림 없이 해설과 단테만 나온다. */
+const talk = (lines, opponent = null) =>
+  cutscene(lines, { opponent, background: meta.story.lost ? 'bg_bus' : 'bg_bar' });
+/** 한 번만 보여주는 장면: 본 기록은 저장에 남는다. */
+async function talkOnce(key, lines, opponent) {
+  if (meta.story.seen.includes(key)) return;
+  await talk(lines, opponent);
+  meta.story.seen.push(key);
+  save();
+}
 // 로그인 상태면 먼저 서버 저장을 받아 온다. 실패해도 이 기기 저장으로 계속한다.
 await syncSave().catch((e) => console.warn('저장 동기화 실패', e.message));
 const meta = loadLocal();
@@ -40,7 +56,7 @@ const menu = createMenu({ data, meta, save, say: (key) => scene.line(key) });
 let lastStatus = null;
 function renderStatus(rules = []) {
   const img = (id) => el('img', { src: data.assets[id], alt: '' });
-  const springs = springsLeft(meta);
+  const springs = springsLeft(meta, data);
   $('#status').replaceChildren(...[
     el('div', { class: 'panel' }, img('enkephalin'), el('b', {}, meta.enkephalin)),
     springs > 0 && el('div', { class: 'panel' }, Array.from({ length: springs }, () => img('clock_spring'))),
@@ -59,7 +75,7 @@ async function playRound() {
   const { canto, round, talked } = meta.story;
   const levelBefore = meta.level;
   const setup = playerSetup(meta, data);
-  const state = createRound({ player: setup.player, opponent: opponentSetup(data, cfg.id, round), pool: setup.pool });
+  const state = createRound({ player: setup.player, opponent: opponentSetup(data, cfg.id, round, meta), pool: setup.pool });
   if (talked) {
     state.player.intox = 1;
     state.opponent.intox = 1;
@@ -158,7 +174,7 @@ function showGrowth(levelBefore, xp) {
     row('경험치', max ? '최대' : `${meta.xp} / ${need}`),
     el('div', { class: 'progress' }, el('div', { style: `width:${max ? 100 : (meta.xp / need) * 100}%` })),
     row('최대 취기', String(playerSetup(meta, data).player.maxIntox)),
-    row('남은 되돌림', springMaxFor(meta.level) ? `${springsLeft(meta)} / ${springMaxFor(meta.level)}회` : '없음 (Lv.3부터)'),
+    row('남은 되돌림', springTotal(meta, data) ? `${springsLeft(meta, data)} / ${springTotal(meta, data)}회` : '없음 (Lv.3부터)'),
   ], [{ label: '계속', value: true }], { dim: true });
 }
 
@@ -170,18 +186,21 @@ async function finishRound({ result, book, canto, round, levelBefore, endIntox }
   // 한 라운드 효과는 라운드가 끝나면 사라진다.
   meta.shop.pendingOneRound = [];
   if (result !== 'win' && result !== 'overkill_win') {
-    const { gameOver } = loseRound(meta);
+    const { gameOver } = loseRound(meta, data);
     save();
     if (gameOver) {
-      await modal(`엔딩: ${ENDINGS.spring_out}`, '태엽이 다 풀렸다. 레벨과 최대 취기만 남고, 엔케팔린도 삼킨 잔향도 모두 사라진다. 처음부터 다시 시작한다.', [{ label: '눈을 뜬다', value: true }]);
+      await talk(data.story.endings.spring_out);
+      await showEnding(data, 'spring_out', meta.endings.length);
+      await modal('처음부터', '레벨과 최대 취기만 남고, 엔케팔린도 삼킨 잔향도 모두 사라진다. 처음부터 다시 시작한다.', [{ label: '눈을 뜬다', value: true }]);
     } else {
-      await modal('패배', `태엽을 감아 되돌린다. 남은 태엽 ${springsLeft(meta)}개.`, [{ label: '눈을 뜬다', value: true }]);
+      await talk(pickOne(data.story.lose, cryptoRng));
+      await modal('패배', `태엽을 감아 되돌린다. 남은 태엽 ${springsLeft(meta, data)}개.`, [{ label: '눈을 뜬다', value: true }]);
     }
     return;
   }
 
   const overkill = result === 'overkill_win';
-  const reward = roundReward(canto, round, { overkill, doubles: book.doubles });
+  const reward = roundReward(canto, round, { overkill, doubles: book.doubles, scale: difficultyOf(meta, data).reward });
   addEnkephalin(meta, reward);
   // 경험치는 라운드를 이긴 뒤, 그때 남아 있는 취기만큼.
   addXp(meta, endIntox);
@@ -199,8 +218,12 @@ async function finishRound({ result, book, canto, round, levelBefore, endIntox }
   ], [{ label: '계속', value: true }], { dim: true });
   await showGrowth(levelBefore, endIntox);
 
+  const boss = opponentForCanto(data, canto);
+  const lines = data.story.cantos[canto];
+  if (!cantoCleared) await talk(lines[`win${round}`], boss);
   if (cantoCleared) {
     await scene.clear?.();
+    await talk(lines.clear, boss);
     play('levelup');
     await modal(`칸토 ${canto} 클리어`, [
       el('img', { class: 'bough', src: data.assets.golden_bough, alt: '' }),
@@ -209,39 +232,69 @@ async function finishRound({ result, book, canto, round, levelBefore, endIntox }
     ], [{ label: '계속', value: true }]);
   }
   if (ending) {
-    await modal(`엔딩: ${ENDINGS[ending]}`, ending === 'clockwork'
-      ? '조각은 모였지만, 시계 속에서 저주받은 태엽이 멋대로 감기기 시작한다.'
-      : '여섯 개의 황금가지 조각을 모아 메피스토펠레스호로 돌아간다.', [{ label: '처음부터', value: true }]);
+    await talk(data.story.endings[ending]);
+    await showEnding(data, ending, meta.endings.length);
   }
 }
 
-// 저장이 있으면 이어할지 새로 할지 고른다.
-let starting = !meta.updatedAt;
-while (!starting) {
-  const choice = await modal('스토리 모드', el('p', {}, `저장: 칸토 ${meta.story.canto} · 라운드 ${meta.story.round}/3 · Lv.${meta.level}`), [
-    { label: '이어하기', value: 'continue', data: 'continue' },
-    { label: '새로하기', value: 'new', data: 'new' },
-    { label: '타이틀로', value: 'title' },
+// 난이도를 고른다. 취소하면 null.
+async function chooseDifficulty() {
+  const { levels } = data.difficulty;
+  const id = await modal('난이도', [
+    ...Object.values(levels).map((d) => el('p', {}, el('b', {}, `${d.name} (${d.label})`), ` — ${d.desc}`)),
+    el('p', { class: 'note' }, '난이도는 새로하기를 할 때만 바꿀 수 있다.'),
+  ], [
+    ...Object.entries(levels).map(([key, d]) => ({ label: `${d.name} · ${d.label}`, value: key, data: `difficulty-${key}` })),
+    { label: '취소', value: null },
   ], { background: data.assets.bg_title });
-  if (choice === 'continue') break;
-  if (choice === 'title') {
-    location.href = 'index.html';
-    await new Promise(() => {});
+  return id;
+}
+
+// 새로하기: 확인(저장이 있을 때) → 난이도. 끝까지 가면 true.
+async function startNew() {
+  if (meta.updatedAt) {
+    const ok = await modal('새로하기', [
+      el('p', {}, '칸토 1부터 다시 시작한다. 지금의 칸토 진행은 사라진다.'),
+      el('p', { class: 'note' }, '레벨, 엔케팔린, 상점에서 산 해금은 남는다.'),
+    ], [{ label: '새로 시작', value: true, data: 'confirm-new' }, { label: '취소', value: false }], { background: data.assets.bg_title });
+    if (!ok) return false;
   }
-  starting = await modal('새로하기', [
-    el('p', {}, '칸토 1부터 다시 시작한다. 지금의 칸토 진행은 사라진다.'),
-    el('p', { class: 'note' }, '레벨, 엔케팔린, 상점에서 산 해금은 남는다.'),
-  ], [{ label: '새로 시작', value: true, data: 'confirm-new' }, { label: '취소', value: false }], { background: data.assets.bg_title });
-  if (starting) newStory(meta);
+  const difficulty = await chooseDifficulty();
+  if (!difficulty) return false;
+  newStory(meta, difficulty);
+  return true;
+}
+
+const goTitle = async () => {
+  location.href = 'index.html';
+  await new Promise(() => {});
+};
+
+// 타이틀에서 ?mode=continue|new 로 들어오면 고르는 창을 건너뛴다.
+const mode = new URLSearchParams(location.search).get('mode');
+let starting = !meta.updatedAt;
+if (starting) {
+  // 처음 하는 사람은 난이도만 고른다. 취소하면 타이틀로.
+  if (!(await startNew())) await goTitle();
+} else if (mode === 'new') {
+  starting = await startNew();
+  if (!starting) await goTitle();
+} else if (mode !== 'continue') {
+  while (!starting) {
+    const choice = await modal('스토리 모드', el('p', {}, `저장: 칸토 ${meta.story.canto} · 라운드 ${meta.story.round}/3 · Lv.${meta.level} · ${difficultyOf(meta, data).label}`), [
+      { label: '계속하기', value: 'continue', data: 'continue' },
+      { label: '새로하기', value: 'new', data: 'new' },
+      { label: '타이틀로', value: 'title' },
+    ], { background: data.assets.bg_title });
+    if (choice === 'continue') break;
+    if (choice === 'title') await goTitle();
+    starting = await startNew();
+  }
 }
 
 if (starting) {
-  await modal('술집 “림보”', [
-    el('p', {}, '메피스토펠레스호가 뒷골목의 무허가 술집 “림보” 앞에 멈춘다.'),
-    el('p', {}, '황금주의 향을 맡은 수감자들이 하나둘 취해버렸다. 저마다 “술 대결에서 나를 이기면 조각을 넘기겠다”며 잔을 내민다.'),
-    el('p', {}, '(째깍, 째깍)'),
-  ], [{ label: '들어간다', value: true }], { background: data.assets.bg_title });
   save();
+  await talkOnce('prologue', data.story.prologue, 'don_quixote');
 }
 
 for (;;) {
@@ -249,6 +302,8 @@ for (;;) {
   scene.setBackground('bg_bar');
   scene.setOpponent(cfg.id);
   renderStatus();
+  // 칸토의 첫 라운드에서 한 번, 상대와 처음 만나는 장면.
+  if (meta.story.round === 1 && !meta.story.lost) await talkOnce(`pre_${meta.story.canto}`, data.story.cantos[meta.story.canto].pre, cfg.id);
   await menu(cfg.name);
   await scene.intro?.(meta.story.round === 1);
   view.clearLog();

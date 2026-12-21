@@ -57,19 +57,6 @@ async function lift(i, who, order) {
     { transform: `translate(${dx}px, ${dy + (mine ? 40 : 0)}px) scale(${size}) rotate(${mine ? tilt * 3 : tilt}deg)`, opacity: 0 },
   ], timing);
 
-  // 단테는 손이 잔을 함께 들어 올린다.
-  const hand = mine && document.querySelector(`#hands .hand.${from.x < to.x - 1 ? 'left' : 'right'}`);
-  if (hand) {
-    const h = center(hand);
-    const reach = { x: from.x - h.x, y: from.y - h.y + h.height * 0.34 };
-    hand.animate([
-      { translate: '0 0' },
-      { translate: `${reach.x}px ${reach.y}px`, offset: 0.14 },
-      { translate: `${reach.x + dx * 0.3}px ${reach.y + dy * 0.25 - 40}px`, offset: 0.28 },
-      { translate: `${reach.x + dx}px ${reach.y + dy}px`, offset: 0.62 },
-      { translate: '0 0' },
-    ], { duration: 1200, delay: order * 450, easing: 'ease-in-out' });
-  }
   await done(flight);
   clone.remove();
 }

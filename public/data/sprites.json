@@ -100,5 +100,22 @@
       "defeat": "assets/sprites/outis/outis_defeat.webp",
       "win": "assets/sprites/outis/outis_win.webp"
     }
+  },
+  "dante": {
+    "anchor": {
+      "x": 374,
+      "y": 323
+    },
+    "states": {
+      "idle_0": "assets/sprites/dante/dante_idle_0.webp",
+      "idle_1": "assets/sprites/dante/dante_idle_1.webp",
+      "idle_2": "assets/sprites/dante/dante_idle_2.webp",
+      "strong": "assets/sprites/dante/dante_strong.webp",
+      "weak": "assets/sprites/dante/dante_weak.webp",
+      "rule": "assets/sprites/dante/dante_rule.webp",
+      "lose": "assets/sprites/dante/dante_lose.webp",
+      "defeat": "assets/sprites/dante/dante_defeat.webp",
+      "win": "assets/sprites/dante/dante_win.webp"
+    }
   }
 }

@@ -8,6 +8,7 @@
 #opp { position: absolute; height: 115%; aspect-ratio: 768 / 1152; left: 50%; top: calc(27% - var(--ay, 0.23) * 115%); transform: translateX(calc(var(--ax, 0.5) * -100%)); }
 #opp img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.15s; }
 #opp img.on { opacity: 1; }
+#opp img.dante { object-fit: contain; object-position: bottom; }
 #opp[data-state="idle_0"] { animation: breathe 3s ease-in-out infinite; }
 #opp[data-state="idle_1"] { animation: lean 4s ease-in-out infinite; }
 #opp[data-state="idle_2"] { animation: stagger 2.2s ease-in-out infinite; }
@@ -30,14 +31,6 @@
 /* fg_counter: 위 34% 는 탭 그림이라 잘라내고, 상판 윗선을 화면 80% 높이에 둔다. */
 #counter { left: -1%; top: 80%; width: 102%; transform: translateY(-34%); clip-path: inset(33.8% 0 0 0); }
 #counter-fill { position: absolute; left: 0; right: 0; bottom: 0; top: calc(80% + 7.6cqw); background: linear-gradient(#24100b, #100705); }
-#hands { position: absolute; inset: auto 0 0 0; height: 46%; pointer-events: none; z-index: 4; }
-/* 그림은 왼손 한 장: 45도 세워 팔이 아래에서 올라오고, 소매는 화면 밖으로 내려 손 위주로 보인다. 오른손은 좌우로 뒤집는다. */
-#hands .hand { position: absolute; bottom: -5%; width: min(20%, 55cqh); aspect-ratio: 640 / 287; }
-#hands .left { left: 6%; }
-#hands .right { right: 6%; }
-#hands .hand-art { height: 100%; transform: rotate(-45deg); filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.55)); }
-#hands .right .hand-art { transform: scaleX(-1) rotate(-45deg); }
-#hands .hand-art img { height: 100%; width: 100%; object-fit: contain; display: block; }
 
 #vignette { position: absolute; inset: -14px; pointer-events: none; z-index: 5; opacity: 0; transition: opacity 0.6s; box-shadow: inset 0 0 90px 40px rgba(160, 10, 30, 0.85); filter: url(#shake2); animation: throb 1.8s ease-in-out infinite; }
 @keyframes throb { 50% { scale: 1.015; } }
@@ -49,7 +42,7 @@
 .fx-off #vignette, .fx-off #flash { display: none; }
 .fx-off #opp, .fx-off #opp img { animation: none !important; }
 
-.battle-page #settings { position: absolute; right: 10px; bottom: 8px; z-index: 9; font: inherit; font-size: 0.7rem; color: var(--text); background: rgba(20, 16, 14, 0.8); border: 1px solid var(--panel); padding: 3px 8px; cursor: pointer; }
+.battle-page #settings { position: absolute; right: 10px; bottom: 8px; z-index: 9; font: inherit; font-size: 0.8rem; color: var(--text); background: rgba(20, 16, 14, 0.8); border: 1px solid var(--panel); padding: 3px 8px; cursor: pointer; }
 
 #table {
   position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%);
@@ -276,13 +269,6 @@
   .meter strong { font-size: 1.55rem; }
   .meter .bar { height: 10px; }
   #dialog { max-width: none; }
-}
-
-@media (max-width: 700px) {
-  #hands { z-index: 2; }
-  #hands .hand { width: 26%; bottom: 3%; }
-  #hands .left { left: -2%; }
-  #hands .right { right: -2%; }
 }
 
 /* 배경 그림이 있는 창은 불투명하게: 창을 넘길 때 뒤의 대결 화면이 비치지 않는다. */

@@ -63,5 +63,8 @@
   "rank_2": "assets/ranks/rank_2.webp",
   "rank_1": "assets/ranks/rank_1.webp",
   "rank_color": "assets/ranks/rank_color.webp",
-  "hand_glove": "assets/hands/hand.webp"
+  "dante_bust": "assets/sprites/dante/dante_bust.webp",
+  "ending_normal": "assets/endings/ending_normal.webp",
+  "ending_clockwork": "assets/endings/ending_clockwork.webp",
+  "ending_spring_out": "assets/endings/ending_spring_out.webp"
 }

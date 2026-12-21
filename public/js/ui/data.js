@@ -6,7 +6,7 @@ export async function loadJson(path) {
 }
 
 export async function loadGameData() {
-  const names = ['drinks', 'cards', 'cards_ranked', 'opponents', 'rules', 'shop', 'assets', 'sprites'];
+  const names = ['drinks', 'cards', 'cards_ranked', 'opponents', 'rules', 'shop', 'assets', 'sprites', 'difficulty'];
   const files = await Promise.all(names.map((n) => loadJson(`data/${n}.json`)));
   const data = Object.fromEntries(names.map((n, i) => [n, files[i]]));
   const ids = Object.keys(data.opponents);

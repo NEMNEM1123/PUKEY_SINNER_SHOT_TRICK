@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { newMeta, addXp, handMaxFor, springMaxFor, playerSetup, opponentSetup, opponentForCanto, drawRule, winRound, loseRound, newStory, rerollCost, roundReward, addEnkephalin, loadMeta } from '../public/js/story/progress.js';
+import { newMeta, addXp, handMaxFor, springMaxFor, playerSetup, opponentSetup, opponentForCanto, drawRule, winRound, loseRound, newStory, rerollCost, roundReward, addEnkephalin, loadMeta, difficultyOf, springsLeft, springTotal } from '../public/js/story/progress.js';
 import { restock, buy, cursedOffer } from '../public/js/story/shop.js';
 import { aiPlayCards, aiPick } from '../public/js/story/ai.js';
 import { createRound, startTurn, nextPicker, pickGlasses, drinkAndResolve, pickCount, discardCard, reactions, playCard } from '../public/js/core/rules.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../public/data/${name}.json`, import.meta.url)));
-const data = Object.fromEntries(['drinks', 'cards', 'cards_ranked', 'opponents', 'rules', 'shop'].map((n) => [n, load(n)]));
+const data = Object.fromEntries(['drinks', 'cards', 'cards_ranked', 'opponents', 'rules', 'shop', 'difficulty'].map((n) => [n, load(n)]));
 data.cards = { ...data.cards, ...data.cards_ranked };
 
 test('레벨 20 까지: 최대 취기 44, 손패는 기본 3장, 태엽 3', () => {
@@ -211,5 +211,72 @@ test('스토리에서 경쟁 카드: 엿보기, 압수, 순서 뒤집기, 무효
     assert.equal(used.countered, counter);
     assert.deepEqual([round.turn.mods.player.drinks, round.turn.mods.opponent.drinks], drinks);
     assert.equal(round.player.hand.length, 0);
+  }
+});
+
+test('단테의 기본 카드는 확인 75 : 두 잔 10 : 쿨다운 5', () => {
+  const { player } = playerSetup(newMeta(), data);
+  const count = (id) => player.basicCards.filter((c) => c === id).length;
+  assert.deepEqual([count('check'), count('double'), count('cooloff')], [15, 2, 1]);
+  assert.equal(player.basicCards.length, 18);
+});
+
+test('병 후보는 도수 1 이 훨씬 많다 (맥주 4 : 위스키 1)', () => {
+  const { pool } = playerSetup(newMeta(), data);
+  const light = pool.filter((id) => data.drinks[id].abv === 1).length;
+  const strong = pool.filter((id) => data.drinks[id].abv >= 5).length;
+  assert.deepEqual([light, strong], [4, 1]);
+  // 특제 술을 전부 해금해도 도수 1 이 더 많다.
+  const meta = newMeta();
+  meta.shop.bought = Object.keys(data.drinks).filter((id) => data.drinks[id].sin).map((id) => `${id}_1`);
+  const all = playerSetup(meta, data).pool;
+  assert.ok(all.filter((id) => data.drinks[id].abv === 1).length > all.filter((id) => data.drinks[id].abv >= 5).length);
+});
+
+test('난이도: 상대 취기, 보상, 태엽, 내 최대 취기가 바뀐다', () => {
+  assert.equal(newMeta().difficulty, 'normal');
+  const meta = newMeta();
+  addXp(meta, 100000); // 레벨 20: 태엽 3
+  const base = opponentSetup(data, 'faust', 1, meta).max;
+  assert.equal(base, 100);
+  const at = (difficulty) => {
+    newStory(meta, difficulty);
+    return {
+      oppMax: opponentSetup(data, 'faust', 1, meta).max,
+      mine: playerSetup(meta, data).player.maxIntox,
+      springs: springsLeft(meta, data),
+      reward: roundReward(1, 1, { overkill: false, scale: difficultyOf(meta, data).reward }),
+    };
+  };
+  assert.deepEqual(at('easy'), { oppMax: 80, mine: 49, springs: 4, reward: 150 });
+  assert.deepEqual(at('normal'), { oppMax: 100, mine: 44, springs: 3, reward: 120 });
+  assert.deepEqual(at('hard'), { oppMax: 125, mine: 44, springs: 2, reward: 102 });
+});
+
+test('난이도: 레벨 3 전에는 태엽 보정도 없고, 게임 오버 뒤에도 난이도가 남는다', () => {
+  const meta = newMeta();
+  newStory(meta, 'easy');
+  assert.equal(springTotal(meta, data), 0);
+  assert.equal(loseRound(meta, data).gameOver, true);
+  assert.equal(meta.difficulty, 'easy');
+  assert.equal(difficultyOf({ difficulty: 'nope' }, data).label, '보통');
+});
+
+test('스토리 장면: 모든 칸토에 대사가 있고 형식이 맞다', () => {
+  const story = load('story');
+  const lines = [...story.prologue, ...story.lose.flat(), ...Object.values(story.endings).flat()];
+  for (let canto = 1; canto <= 6; canto++) {
+    const c = story.cantos[canto];
+    for (const key of ['win1', 'win2']) assert.ok(c[key].length >= 2, `${canto} ${key}`);
+    assert.ok(c.clear.length >= 5, `${canto} clear`);
+    if (canto > 1) assert.ok(c.pre.length >= 5, `${canto} pre`);
+    lines.push(...c.pre, ...c.win1, ...c.win2, ...c.clear);
+  }
+  const states = new Set(['idle_0', 'idle_1', 'idle_2', 'strong', 'weak', 'rule', 'lose', 'defeat', 'win']);
+  for (const [who, text, state] of lines) {
+    assert.ok(['n', 'd', 'b'].includes(who), text);
+    assert.ok(typeof text === 'string' && text.length > 0);
+    if (who === 'd') assert.match(text, /^\(.*\)$/, '단테는 째깍 소리만'); // 괄호 안의 소리
+    if (state) assert.ok(states.has(state), state);
   }
 });

@@ -82,3 +82,14 @@ footer { font-size: 0.85rem; line-height: 1.6; opacity: 0.85; }
 }
 .menu-link:hover { border-color: var(--gold); }
 .menu-link:active { border-color: var(--accent); }
+
+/* 스토리 모드 메뉴: 저장이 있으면 올려 두거나 눌렀을 때 아래로 부드럽게 펼쳐진다. */
+.story-entry { display: flex; flex-direction: column; }
+.story-sub { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.25s ease, opacity 0.2s ease; }
+.story-entry.open .story-sub { grid-template-rows: 1fr; opacity: 1; }
+.story-sub-inner { overflow: hidden; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.story-entry.open .story-sub-inner { padding-top: 8px; }
+.menu-link.sub { display: flex; flex-direction: column; gap: 2px; margin-left: 18px; padding: 10px 16px; text-align: left; border-color: var(--gold); }
+.menu-link.sub small { font-size: 0.75rem; opacity: 0.75; }
+.story-entry.open > .menu-link { border-color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .story-sub { transition: none; } }

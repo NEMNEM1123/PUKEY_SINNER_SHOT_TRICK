@@ -1,0 +1,32 @@
+{
+  "default": "normal",
+  "levels": {
+    "easy": {
+      "name": "해장수",
+      "label": "쉬움",
+      "desc": "상대의 취기 한도가 낮고, 태엽이 하나 더 있으며, 보상이 늘어난다.",
+      "oppMax": 0.8,
+      "reward": 1.25,
+      "springs": 1,
+      "playerMax": 5
+    },
+    "normal": {
+      "name": "둥지 위스키",
+      "label": "보통",
+      "desc": "기본 균형. 처음이라면 이쪽.",
+      "oppMax": 1,
+      "reward": 1,
+      "springs": 0,
+      "playerMax": 0
+    },
+    "hard": {
+      "name": "엔케팔린 원액",
+      "label": "어려움",
+      "desc": "상대의 취기 한도가 높고, 태엽이 하나 줄며, 보상도 줄어든다.",
+      "oppMax": 1.25,
+      "reward": 0.85,
+      "springs": -1,
+      "playerMax": 0
+    }
+  }
+}

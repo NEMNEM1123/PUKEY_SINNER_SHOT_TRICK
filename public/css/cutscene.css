@@ -1,0 +1,72 @@
+/* 대화 장면: 왼쪽 단테, 오른쪽 상대, 가운데 아래 대사창 */
+.cutscene { position: fixed; inset: 0; z-index: 35; background: #0b0807; overflow: hidden; cursor: pointer; opacity: 0; transition: opacity 0.2s; user-select: none; }
+.cutscene.on { opacity: 1; }
+.cs-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.5); }
+.cs-stage { position: absolute; inset: 0 0 0 0; pointer-events: none; }
+
+.cs-actor { position: absolute; bottom: 0; transition: filter 0.2s, transform 0.2s, opacity 0.3s; filter: brightness(0.55); }
+.cs-actor.speaking { filter: none; transform: translateY(-6px) scale(1.02); }
+.cutscene.narration .cs-actor { filter: brightness(0.7); transform: none; }
+.cs-dante { left: 4%; height: 92%; aspect-ratio: 569 / 1152; }
+.cs-dante img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; display: block; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6)); }
+.cs-dante svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6)); }
+.cs-dante .cs-hands { transform-origin: 150px 130px; }
+.cs-dante.speaking .cs-min { transform-origin: 150px 130px; animation: cs-tick 1s steps(2) infinite; }
+@keyframes cs-tick { 50% { transform: rotate(6deg); } }
+.cs-boss { right: 4%; height: 96%; aspect-ratio: 768 / 1152; opacity: 0; }
+.cs-boss.seen { opacity: 1; }
+.cs-boss img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; display: block; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6)); }
+
+.cs-box {
+  position: absolute; left: 50%; bottom: 6%; translate: -50% 0; z-index: 2;
+  width: min(44vw, 640px); min-height: 150px; padding: 16px 22px 24px;
+  background: rgba(20, 16, 14, 0.9); border: 2px solid var(--gold); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+}
+.cs-name { display: block; margin-bottom: 6px; font-family: var(--font-title); font-weight: 400; font-size: 1.2rem; letter-spacing: 0.04em; }
+.cs-text { font-size: 1.05rem; line-height: 1.7; min-height: 4.8em; white-space: pre-wrap; }
+.cs-box[data-who="n"] .cs-text { font-style: italic; opacity: 0.92; }
+.cs-box[data-who="d"] .cs-text { text-align: center; color: var(--gold); font-style: italic; }
+.cs-next { position: absolute; right: 22px; bottom: 6px; color: var(--gold); font-style: normal; font-size: 0.8rem; animation: cs-bob 0.9s ease-in-out infinite; }
+.cs-next[hidden] { display: none; }
+@keyframes cs-bob { 50% { translate: 0 4px; } }
+.cs-skip { position: absolute; right: 14px; top: 12px; z-index: 3; font: inherit; font-size: 0.85rem; color: var(--text); background: rgba(20, 16, 14, 0.8); border: 1px solid var(--text); padding: 4px 12px; cursor: pointer; }
+.cs-skip:hover { border-color: var(--gold); }
+
+.fx-off .cutscene, .fx-off .cs-actor { transition: none; }
+.fx-off .cs-actor.speaking { transform: none; }
+.fx-off .cs-next, .fx-off .cs-dante.speaking .cs-min { animation: none; }
+
+@media (max-width: 700px) {
+  .cs-dante { left: -3%; height: 46%; top: 9%; bottom: auto; }
+  .cs-boss { right: -5%; height: 46%; top: 7%; bottom: auto; }
+  /* 그림이 화면 중간에서 끝나므로 아래쪽을 서서히 지운다 */
+  .cs-dante img, .cs-boss img { -webkit-mask-image: linear-gradient(#000 74%, transparent); mask-image: linear-gradient(#000 74%, transparent); }
+  .cs-box { width: calc(100% - 20px); bottom: 10px; min-height: 140px; padding: 12px 16px 22px; }
+  .cs-text { font-size: 0.95rem; min-height: 5.2em; }
+}
+
+/* 엔딩 화면 */
+.ending { position: fixed; inset: 0; z-index: 36; background: #000; overflow: hidden; opacity: 0; transition: opacity 0.8s; --tone: #C9A24A; --tone-light: #F4DE9A; }
+.ending.on { opacity: 1; }
+.ending.clockwork { --tone: #E0392D; --tone-light: #FFB4A8; }
+.ending.spring_out { --tone: #5BB7E5; --tone-light: #CDEEFF; }
+.end-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: end-zoom 22s ease-out forwards; }
+@keyframes end-zoom { from { scale: 1; } to { scale: 1.09; } }
+.end-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(0, 0, 0, 0.55) 100%), linear-gradient(transparent 38%, rgba(0, 0, 0, 0.88) 100%); }
+.end-text { position: absolute; left: 50%; bottom: 7%; translate: -50% 0; width: min(900px, 92%); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.end-no { font-family: var(--font-title); letter-spacing: 0.5em; padding-left: 0.5em; font-size: clamp(1rem, 2.4vw, 1.4rem); color: var(--tone-light); -webkit-text-stroke: 5px #0b0807; paint-order: stroke fill; opacity: 0; animation: end-fade 1s ease-out 0.4s forwards; }
+.end-title { font-family: var(--font-title); font-weight: 400; font-size: clamp(2.6rem, 9vw, 6rem); line-height: 1.1; letter-spacing: 0.06em; color: var(--tone-light); -webkit-text-stroke: 8px #0b0807; paint-order: stroke fill; filter: drop-shadow(0 0 22px var(--tone)); }
+.end-title span { display: inline-block; opacity: 0; animation: end-letter 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) forwards; animation-delay: calc(1s + var(--i) * 0.11s); }
+@keyframes end-letter { from { opacity: 0; translate: 0 26px; scale: 1.4; filter: blur(8px); } to { opacity: 1; translate: 0; scale: 1; filter: none; } }
+.end-rule { display: flex; align-items: center; gap: 14px; width: min(520px, 80%); color: var(--tone); opacity: 0; animation: end-fade 1s ease-out calc(1.2s + 0.11s * 6) forwards; }
+.end-rule i { flex: 1; height: 2px; background: linear-gradient(90deg, transparent, var(--tone), transparent); }
+.end-tag { max-width: 34em; font-size: clamp(0.95rem, 2vw, 1.2rem); line-height: 1.7; color: var(--text); text-shadow: 0 2px 8px #000, 0 0 3px #000; opacity: 0; animation: end-fade 1.2s ease-out calc(1.5s + 0.11s * 6) forwards; }
+.end-count { font-size: 0.9rem; color: var(--tone-light); text-shadow: 0 2px 6px #000, 0 0 3px #000; opacity: 0; animation: end-fade 1s ease-out calc(2s + 0.11s * 6) forwards; }
+.end-next { margin-top: 6px; font: inherit; font-size: 1rem; color: var(--text); background: rgba(10, 8, 7, 0.75); border: 1px solid var(--tone); padding: 9px 38px; cursor: pointer; clip-path: polygon(0 0, 100% 0, 100% 65%, 94% 100%, 0 100%); }
+.end-next[hidden] { display: none; }
+.end-next:hover, .end-next:focus-visible { border-color: var(--tone-light); outline: none; box-shadow: 0 0 14px var(--tone); }
+@keyframes end-fade { to { opacity: 1; } }
+.fx-off .end-img, .fx-off .ending { animation: none; transition: none; }
+.fx-off .end-no, .fx-off .end-rule, .fx-off .end-tag, .fx-off .end-count, .fx-off .end-title span { animation: none; opacity: 1; }
+@media (max-width: 700px) { .end-text { bottom: 4%; gap: 6px; } .end-title { -webkit-text-stroke: 5px #0b0807; } }

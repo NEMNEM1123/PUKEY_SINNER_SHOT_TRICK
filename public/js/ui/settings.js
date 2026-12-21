@@ -14,6 +14,18 @@ const fxOn = () => localStorage.getItem(FX) !== 'off';
 const applyFx = () => document.body.classList.toggle('fx-off', !fxOn());
 
 let layer = null;
+let hotkey = false;
+
+/** Esc 로 설정창을 연다. 열려 있을 때 닫는 일은 창 자신이 맡는다. 대결 화면에서 한 번만 건다. */
+export function installSettingsHotkey() {
+  if (hotkey) return;
+  hotkey = true;
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.repeat || layer) return;
+    event.preventDefault();
+    openSettings();
+  });
+}
 
 export function openSettings() {
   if (layer) return Promise.resolve();

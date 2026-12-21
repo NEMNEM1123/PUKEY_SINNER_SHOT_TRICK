@@ -4,7 +4,7 @@ import { play } from '../ui/sfx.js';
 import * as anim from '../ui/anim.js';
 import { openSettings } from '../ui/settings.js';
 import { buy, cursedOffer } from './shop.js';
-import { springsLeft, springMaxFor, handMaxFor, xpToNext, playerSetup, MAX_LEVEL } from './progress.js';
+import { springsLeft, springTotal, handMaxFor, xpToNext, playerSetup, difficultyOf, MAX_LEVEL } from './progress.js';
 
 export function createMenu({ data, meta, save, say }) {
   const icon = (id, cls = 'icon') => el('img', { class: cls, src: data.assets[id], alt: '' });
@@ -83,7 +83,8 @@ export function createMenu({ data, meta, save, say }) {
       `레벨 ${meta.level}${meta.level < MAX_LEVEL ? ` (경험치 ${meta.xp}/${xpToNext(meta.level)})` : ' (최대)'}`,
       `최대 취기 ${setup.player.maxIntox}`,
       `손패 한도 ${handMaxFor(meta)}장`,
-      `태엽 ${springsLeft(meta)}/${springMaxFor(meta.level)}`,
+      `태엽 ${springsLeft(meta, data)}/${springTotal(meta, data)}`,
+      `난이도 ${difficultyOf(meta, data).name} (${difficultyOf(meta, data).label})`,
       `황금가지 조각 ${meta.story.fragments}/6`,
       `카드 해금: ${levels.join(' · ')}`,
     ].map((t) => el('p', {}, t)), [{ label: '돌아간다', value: true }], room());
