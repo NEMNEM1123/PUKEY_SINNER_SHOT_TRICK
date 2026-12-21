@@ -298,7 +298,6 @@
 #hand .card:hover:not(.locked) { transform: translateY(-26px) rotate(0deg) scale(1.06); }
 .fx-off #hand .card { transition: none; }
 .card-note { font-size: 0.62em; color: #6b1f17; border-top: 1px dashed #8b7d5e; padding-top: 2px; }
-.card.instant::after { display: none; }
 
 /* 카드 확대 확인 창 */
 .card-preview { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; animation: cp-in 0.2s ease-out; }
@@ -320,3 +319,28 @@
   #hand .card { margin-left: -58px; }
   #hand { padding-top: 16px; }
 }
+
+/* ── 장식 그림(황금가지 · 톱니 프레임) 입히기 ── */
+.card { background: #3b2d23 var(--ui-paper, none); background-blend-mode: multiply; background-size: cover; color: #efe3c8; border: 0; padding: 15px 13px 13px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6); overflow: hidden; }
+.card::after, .card.instant::after { content: ""; position: absolute; inset: 0; right: auto; bottom: auto; width: 100%; height: 100%; background: var(--ui-card-frame, none) center / 100% 100% no-repeat; pointer-events: none; color: inherit; font-size: 0; }
+.card.reaction { border: 0; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6), inset 0 0 0 2px #6aa6d8; }
+.card.secret { border: 0; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6), inset 0 0 0 2px var(--accent); }
+.card-head b { color: #f1d98c; }
+.card-art { filter: drop-shadow(0 2px 4px #000); }
+.card-note { color: #e0a46a; border-top-color: #7a6444; }
+.card-req { color: #f1d98c; }
+.card.locked { filter: grayscale(0.85) brightness(0.7); }
+#hand .card:hover:not(.locked) { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7), 0 0 14px rgba(201, 162, 74, 0.5); }
+.card.big { box-shadow: 0 0 0 1px #000; }
+.card.back { background: #1a1210 var(--ui-card-back, none) center / cover no-repeat; background-blend-mode: normal; }
+.card.back::after { display: none; }
+
+/* 액자 테두리 모달과 종이 버튼 */
+.modal { border: 34px solid transparent; border-image: var(--ui-frame9, none) 200 / 34px round; padding: 6px 10px; }
+.btn { background: #3b3028 var(--ui-paper, none); background-blend-mode: multiply; background-size: cover; border-color: #8b7d5e; }
+@media (max-width: 700px) { .modal { border-width: 24px; border-image-width: 24px; } }
+.card.big { padding: 40px 38px 38px; }
+.card.big .card-head { padding-top: 4px; }
+#hand .card { padding: 20px 17px 15px; }
+@media (max-width: 700px) { #hand .card { padding: 17px 14px 12px; } .card.big { padding: 34px 30px 32px; } }
+.card-head i { color: #f1d98c; border-color: #c9a24a; background: rgba(0,0,0,0.35); }

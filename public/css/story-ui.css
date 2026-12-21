@@ -78,3 +78,4 @@
 }
 
 .modal:has(.status-hero) { overflow-x: hidden; }
+.tile.card-locked img.back { height: 92px; border-radius: 3px; filter: brightness(0.55); }

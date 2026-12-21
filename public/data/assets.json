@@ -66,5 +66,9 @@
   "dante_bust": "assets/sprites/dante/dante_bust.webp",
   "ending_normal": "assets/endings/ending_normal.webp",
   "ending_clockwork": "assets/endings/ending_clockwork.webp",
-  "ending_spring_out": "assets/endings/ending_spring_out.webp"
+  "ending_spring_out": "assets/endings/ending_spring_out.webp",
+  "ui_card_frame": "assets/ui/card_frame.webp",
+  "ui_card_back": "assets/ui/card_back.webp",
+  "ui_frame9": "assets/ui/frame9.webp",
+  "ui_paper": "assets/ui/paper.webp"
 }

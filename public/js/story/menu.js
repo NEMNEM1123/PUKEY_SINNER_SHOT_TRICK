@@ -103,11 +103,17 @@ export function createMenu({ data, meta, save, say }) {
     const tiles = (list) => el('div', { class: 'tiles' }, list);
     const cardTile = (id) => {
       const lv = setup.player.cardMaxLevel[id];
+      if (!lv) {
+        return el('div', { class: 'tile card-locked' },
+          el('img', { class: 'back', src: data.assets.ui_card_back, alt: '' }), el('b', {}, '???'));
+      }
       return el('div', { class: 'tile' },
         el('img', { src: data.assets[`card_${id}`], alt: '' }),
         el('span', { class: `lv${lv >= 4 ? ' max' : ''}` }, lv >= 4 ? 'MAX' : `Lv.${lv}`),
         el('b', {}, data.cards[id].name));
     };
+    // 도감: 모은 카드는 그림으로, 아직 못 모은 카드는 뒷면으로 보여준다.
+    const allCards = Object.keys(data.cards).filter((id) => !data.cards[id].ranked && !data.cards[id].special);
     const sins = Object.keys(data.drinks).filter((id) => data.drinks[id].sin);
     const sinTile = (id) => {
       const have = meta.shop.bought.includes(`${id}_1`);
@@ -120,7 +126,7 @@ export function createMenu({ data, meta, save, say }) {
       hero,
       grid,
       el('h3', { class: 'status-title' }, '카드'),
-      tiles(Object.keys(setup.player.cardMaxLevel).map(cardTile)),
+      tiles(allCards.map(cardTile)),
       el('h3', { class: 'status-title' }, '잔향 (죄악의 술)'),
       tiles(sins.map(sinTile)),
     ], [{ label: '돌아간다', value: true }], room());
