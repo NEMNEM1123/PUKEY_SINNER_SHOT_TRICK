@@ -7,7 +7,7 @@
 .cs-actor { position: absolute; bottom: 0; transition: filter 0.2s, transform 0.2s, opacity 0.3s; filter: brightness(0.55); }
 .cs-actor.speaking { filter: none; transform: translateY(-6px) scale(1.02); }
 .cutscene.narration .cs-actor { filter: brightness(0.7); transform: none; }
-.cs-dante { left: 4%; height: 92%; aspect-ratio: 569 / 1152; }
+.cs-dante { left: 3%; top: 3%; bottom: auto; height: 132%; aspect-ratio: 569 / 1152; } /* 반신 그림이라 크게 키워 보스와 머리 크기를 맞춘다 */
 .cs-dante img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; display: block; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6)); }
 .cs-dante svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6)); }
 .cs-dante .cs-hands { transform-origin: 150px 130px; }
@@ -38,7 +38,7 @@
 .fx-off .cs-next, .fx-off .cs-dante.speaking .cs-min { animation: none; }
 
 @media (max-width: 700px) {
-  .cs-dante { left: -3%; height: 46%; top: 9%; bottom: auto; }
+  .cs-dante { left: -4%; height: 66%; top: 7%; bottom: auto; }
   .cs-boss { right: -5%; height: 46%; top: 7%; bottom: auto; }
   /* 그림이 화면 중간에서 끝나므로 아래쪽을 서서히 지운다 */
   .cs-dante img, .cs-boss img { -webkit-mask-image: linear-gradient(#000 74%, transparent); mask-image: linear-gradient(#000 74%, transparent); }

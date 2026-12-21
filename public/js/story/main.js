@@ -4,6 +4,8 @@ import { loadGameData, loadJson } from '../ui/data.js';
 import { createView } from '../ui/view.js';
 import { createScene } from '../ui/scene.js';
 import { createBattle } from '../ui/battle.js';
+import { springBreak } from '../ui/springbreak.js';
+import { animateXp } from '../ui/xpbar.js';
 import { createCutscene } from '../ui/cutscene.js';
 import { showEnding } from '../ui/ending.js';
 import { play } from '../ui/sfx.js';
@@ -156,26 +158,25 @@ async function playRound() {
   return { result, book, canto, round, levelBefore, endIntox: state.player.intox };
 }
 
-/** 승리 뒤에 보여주는 성장 현황. 레벨 업은 여기서만 알린다. */
-function showGrowth(levelBefore, xp) {
-  const max = meta.level >= MAX_LEVEL;
-  const need = xpToNext(meta.level);
+/** 승리 뒤에 보여주는 성장 현황. 경험치 바가 차오르고, 가득 차면 레벨이 오른다. */
+function showGrowth(levelBefore, xpBefore, xp) {
   const row = (label, value) => el('div', { class: 'stat' }, el('span', {}, label), el('b', {}, value));
-  if (meta.level > levelBefore) {
-    play('levelup');
-    anim.banner(`레벨 업! Lv.${meta.level}`);
-  }
-  return modal('성장 현황', [
-    meta.level > levelBefore
-      ? el('p', { class: 'levelup' }, `레벨 업! Lv.${levelBefore} → Lv.${meta.level}`)
-      : el('p', { class: 'note' }, '이번 라운드에는 레벨이 오르지 않았다.'),
-    row('획득 경험치', `+${xp} (마지막 취기)`),
-    row('현재 레벨', `Lv.${meta.level}${max ? ' (최대)' : ''}`),
-    row('경험치', max ? '최대' : `${meta.xp} / ${need}`),
-    el('div', { class: 'progress' }, el('div', { style: `width:${max ? 100 : (meta.xp / need) * 100}%` })),
+  const els = {
+    level: el('div', { class: 'g-level' }, `Lv.${levelBefore}`),
+    xp: el('div', { class: 'g-xp' }),
+    fill: el('div'),
+  };
+  const done = modal('성장 현황', [
+    el('div', { class: 'growth' },
+      el('p', { class: 'g-gain' }, `경험치 +${xp} (마지막 취기)`),
+      els.level,
+      el('div', { class: 'xpbar' }, els.fill),
+      els.xp),
     row('최대 취기', String(playerSetup(meta, data).player.maxIntox)),
     row('남은 되돌림', springTotal(meta, data) ? `${springsLeft(meta, data)} / ${springTotal(meta, data)}회` : '없음 (Lv.3부터)'),
   ], [{ label: '계속', value: true }], { dim: true });
+  animateXp(els, { level: levelBefore, xp: xpBefore }, meta.level >= MAX_LEVEL && levelBefore >= MAX_LEVEL ? 0 : xp, { need: xpToNext, max: MAX_LEVEL });
+  return done;
 }
 
 async function finishRound({ result, book, canto, round, levelBefore, endIntox }) {
@@ -186,12 +187,17 @@ async function finishRound({ result, book, canto, round, levelBefore, endIntox }
   // 한 라운드 효과는 라운드가 끝나면 사라진다.
   meta.shop.pendingOneRound = [];
   if (result !== 'win' && result !== 'overkill_win') {
+    const total = springTotal(meta, data);
+    const left = springsLeft(meta, data);
     const { gameOver } = loseRound(meta, data);
     save();
+    await springBreak(data, { total, left });
     if (gameOver) {
       await talk(data.story.endings.spring_out);
       await showEnding(data, 'spring_out', meta.endings.length);
       await modal('처음부터', '레벨과 최대 취기만 남고, 엔케팔린도 삼킨 잔향도 모두 사라진다. 처음부터 다시 시작한다.', [{ label: '눈을 뜬다', value: true }]);
+      // 처음부터 다시 시작하므로 이야기도 처음부터 다시 나온다.
+      await talkOnce('prologue', data.story.prologue, 'don_quixote');
     } else {
       await talk(pickOne(data.story.lose, cryptoRng));
       await modal('패배', `태엽을 감아 되돌린다. 남은 태엽 ${springsLeft(meta, data)}개.`, [{ label: '눈을 뜬다', value: true }]);
@@ -203,6 +209,7 @@ async function finishRound({ result, book, canto, round, levelBefore, endIntox }
   const reward = roundReward(canto, round, { overkill, doubles: book.doubles, scale: difficultyOf(meta, data).reward });
   addEnkephalin(meta, reward);
   // 경험치는 라운드를 이긴 뒤, 그때 남아 있는 취기만큼.
+  const xpBefore = meta.xp;
   addXp(meta, endIntox);
   const { cantoCleared, ending } = winRound(meta, data, { overkill });
   const added = restock(meta, data.shop, { overkill });
@@ -216,7 +223,7 @@ async function finishRound({ result, book, canto, round, levelBefore, endIntox }
     el('p', { class: 'note' }, `보유 ${meta.enkephalin}${meta.enkephalin >= MAX_ENKEPHALIN ? ' (최대)' : ''}`),
     el('p', {}, `상점에 새 상품 ${added.length}개`),
   ], [{ label: '계속', value: true }], { dim: true });
-  await showGrowth(levelBefore, endIntox);
+  await showGrowth(levelBefore, xpBefore, endIntox);
 
   const boss = opponentForCanto(data, canto);
   const lines = data.story.cantos[canto];
@@ -303,7 +310,7 @@ for (;;) {
   scene.setOpponent(cfg.id);
   renderStatus();
   // 칸토의 첫 라운드에서 한 번, 상대와 처음 만나는 장면.
-  if (meta.story.round === 1 && !meta.story.lost) await talkOnce(`pre_${meta.story.canto}`, data.story.cantos[meta.story.canto].pre, cfg.id);
+  if (meta.story.round === 1) await talkOnce(`pre_${meta.story.canto}`, data.story.cantos[meta.story.canto].pre, cfg.id);
   await menu(cfg.name);
   await scene.intro?.(meta.story.round === 1);
   view.clearLog();

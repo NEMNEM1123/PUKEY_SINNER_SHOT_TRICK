@@ -1,0 +1,80 @@
+/* 스토리 화면의 꾸밈: 태엽 부러짐, 경험치 바, 상태 카드 */
+
+/* ── 태엽이 부러지는 장면 ── */
+.spring-break { position: fixed; inset: 0; z-index: 37; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 16px; background: radial-gradient(ellipse at center, #2a0a0a, #050303 75%); opacity: 0; transition: opacity 0.25s; }
+.spring-break.on { opacity: 1; }
+.sb-title { font-family: var(--font-title); font-weight: 400; font-size: clamp(3rem, 12vw, 6rem); color: #ff5a4a; -webkit-text-stroke: 3px #0b0807; paint-order: stroke fill; letter-spacing: 0.15em; filter: drop-shadow(0 0 18px #c8102e); animation: sb-slam 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes sb-slam { from { scale: 2.4; opacity: 0; } }
+.sb-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+.sb-row.shake { animation: sb-shake 0.5s linear; }
+.sb-slot { position: relative; width: clamp(84px, 20vw, 140px); aspect-ratio: 1; }
+.sb-slot img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 8px #000); }
+.sb-slot.gone img { filter: grayscale(1) brightness(0.45); opacity: 0.55; }
+.sb-slot u { position: absolute; left: 8%; right: 8%; top: 48%; height: 4px; background: #000; box-shadow: 0 0 0 1px #6a1515; transform: rotate(-24deg); text-decoration: none; }
+.sb-slot.strain { animation: sb-grow 1.1s ease-in forwards; }
+.sb-slot.strain img { animation: sb-strain 0.09s linear infinite; filter: drop-shadow(0 0 12px #ff3b2b) sepia(0.7) saturate(5) hue-rotate(-20deg); }
+.sb-half { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 8px #000); transform-origin: 50% 50%; }
+.sb-half.l { clip-path: polygon(0 0, 54% 0, 46% 40%, 55% 62%, 47% 100%, 0 100%); }
+.sb-half.r { clip-path: polygon(54% 0, 100% 0, 100% 100%, 47% 100%, 55% 62%, 46% 40%); }
+.sb-shard { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; background: var(--gold); clip-path: polygon(0 0, 100% 40%, 40% 100%); }
+.sb-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(circle, rgba(255, 70, 50, 0.6), transparent 65%); }
+.sb-flash.on { animation: sb-flash 0.7s ease-out; }
+.sb-note { min-height: 1.6em; font-size: clamp(1rem, 2.6vw, 1.3rem); color: var(--text); opacity: 0; transition: opacity 0.5s; text-shadow: 0 2px 8px #000; }
+.sb-note.show { opacity: 1; }
+.sb-next { font: inherit; color: var(--text); background: rgba(10, 8, 7, 0.8); border: 1px solid #ff5a4a; padding: 9px 38px; cursor: pointer; clip-path: polygon(0 0, 100% 0, 100% 65%, 94% 100%, 0 100%); }
+.sb-next[hidden] { display: none; }
+.sb-next:hover, .sb-next:focus-visible { outline: none; box-shadow: 0 0 14px #c8102e; }
+@keyframes sb-strain { 25% { transform: translate(-3px, 1px) rotate(-5deg); } 50% { transform: translate(3px, -2px) rotate(5deg); } 75% { transform: translate(-2px, -1px) rotate(-3deg); } }
+@keyframes sb-grow { to { scale: 1.3; } }
+@keyframes sb-shake { 20% { translate: -8px 0; } 40% { translate: 8px 0; } 60% { translate: -5px 0; } 80% { translate: 5px 0; } }
+@keyframes sb-flash { 25% { opacity: 1; } to { opacity: 0; } }
+.fx-off .spring-break, .fx-off .sb-note { transition: none; }
+.fx-off .sb-title, .fx-off .sb-slot.strain, .fx-off .sb-slot.strain img, .fx-off .sb-row.shake { animation: none; }
+
+/* ── 경험치 바 ── */
+.growth { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.g-level { font-family: var(--font-title); font-size: 3rem; line-height: 1; color: var(--gold); -webkit-text-stroke: 5px #0b0807; paint-order: stroke fill; }
+.xpbar { position: relative; width: min(320px, 100%); height: 16px; background: #000; border: 1px solid var(--gold); overflow: hidden; }
+.xpbar div { height: 100%; width: 0; background: linear-gradient(90deg, #8a6a1f, var(--gold) 70%, #f4de9a); }
+.xpbar.full { animation: xp-full 0.7s ease-out; }
+@keyframes xp-full { 30% { box-shadow: 0 0 26px 6px var(--gold); filter: brightness(1.8); } }
+.g-xp { font-size: 0.85rem; opacity: 0.85; }
+.g-gain { color: var(--gold); font-weight: 700; }
+.fx-off .xpbar.full { animation: none; }
+
+/* ── 상태 카드 ── */
+.status-hero { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: #1d1815; border: 1px solid var(--gold); text-align: left; }
+.status-hero .g-level { font-size: 2.6rem; }
+.status-hero .meta { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.status-hero .xpbar { width: 100%; }
+.badge-diff { align-self: flex-start; font-size: 0.72rem; color: var(--gold); border: 1px solid var(--gold); padding: 1px 8px; }
+.status-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.stat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.stat-card { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 96px; padding: 10px 8px; background: #1d1815; border: 1px solid var(--text); }
+.stat-card h3 { font-size: 0.78rem; font-weight: 400; opacity: 0.75; }
+.stat-card .big { font-family: var(--font-title); font-size: 1.9rem; line-height: 1; color: var(--gold); }
+.stat-card .with-icon { display: flex; align-items: center; gap: 8px; }
+.stat-card .with-icon img { width: 40px; height: 40px; object-fit: contain; }
+.pips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.pip { width: 34px; height: 34px; }
+.pip img { width: 100%; height: 100%; object-fit: contain; }
+.pip.off img { filter: grayscale(1) brightness(0.35); }
+.hand-slots { display: flex; gap: 4px; }
+.hand-slots i { width: 16px; height: 24px; border: 1px solid var(--gold); background: var(--gold); border-radius: 2px; }
+.hand-slots i.empty { background: transparent; opacity: 0.4; }
+.status-title { margin-top: 4px; font-family: var(--font-title); font-weight: 400; font-size: 1rem; color: var(--gold); text-align: left; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); max-width: 100%; gap: 8px; }
+.tile { min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px 5px; background: #1d1815; border: 1px solid var(--text); }
+.tile img { width: 100%; max-width: 76px; height: 92px; object-fit: contain; min-width: 0; }
+.tile.sin img { height: 84px; }
+.tile b { font-size: 0.72rem; font-weight: 400; line-height: 1.2; }
+.tile small { font-size: 0.68rem; opacity: 0.7; }
+.tile .lv { position: absolute; right: 3px; top: 3px; font-family: var(--font-title); font-size: 0.72rem; padding: 0 5px; background: var(--accent); }
+.tile .lv.max { background: var(--gold); color: #14100E; }
+.tile.locked img { filter: grayscale(1) brightness(0.3); }
+@media (max-width: 700px) {
+  .status-hero .g-level { font-size: 2rem; }
+  .stat-card .big { font-size: 1.5rem; }
+}
+
+.modal:has(.status-hero) { overflow-x: hidden; }

@@ -1,7 +1,7 @@
 // 경쟁 모드 화면: 로비 → 대기열 → 대결. 판정은 전부 서버(MatchRoom)가 한다.
 import { $, el, modal } from '../ui/dom.js';
 import { loadGameData } from '../ui/data.js';
-import { createView } from '../ui/view.js';
+import { createView, fan } from '../ui/view.js';
 import { createScene } from '../ui/scene.js';
 import { spinCoin } from '../ui/battle.js';
 import { cardIdOf } from '../core/cards.js';
@@ -371,6 +371,7 @@ function join(matchId) {
       const level = state.you.levels[k] || Number(entry.split(':')[1] ?? 1);
       return view.cardElement(entry, { level, usable, onclick: () => usable && playCardAt(k) });
     }));
+    fan($('#hand'));
     anim.dealCards($('#hand'), state.you.hand);
 
     const bottles = state.bottles.map((id) => `${data.drinks[id].name} ${data.drinks[id].abv}`).join(' · ');

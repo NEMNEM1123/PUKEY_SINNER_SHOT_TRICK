@@ -77,17 +77,53 @@ export function createMenu({ data, meta, save, say }) {
 
   function status() {
     const setup = playerSetup(meta, data);
-    const levels = Object.entries(setup.player.cardMaxLevel)
-      .map(([id, lv]) => `${data.cards[id].name} ${lv >= 4 ? 'MAX' : `Lv.${lv}`}`);
+    const diff = difficultyOf(meta, data);
+    const need = xpToNext(meta.level);
+    const maxed = meta.level >= MAX_LEVEL;
+    const total = springTotal(meta, data);
+    const left = springsLeft(meta, data);
+    const hero = el('div', { class: 'status-hero' },
+      el('div', { class: 'g-level' }, `Lv.${meta.level}`),
+      el('div', { class: 'meta' },
+        el('span', { class: 'badge-diff' }, `${diff.name} · ${diff.label}`),
+        el('div', { class: 'xpbar' }, el('div', { style: `width:${maxed ? 100 : (meta.xp / need) * 100}%` })),
+        el('div', { class: 'g-xp' }, maxed ? '최대 레벨' : `경험치 ${meta.xp} / ${need}`)));
+    const pips = (n, on, src) => el('div', { class: 'pips' },
+      Array.from({ length: n }, (_, i) => el('span', { class: `pip${i < on ? '' : ' off'}` }, el('img', { src, alt: '' }))));
+    const card = (title, ...body) => el('div', { class: 'stat-card' }, el('h3', {}, title), ...body);
+    const grid = el('div', { class: 'status-grid' },
+      card('최대 취기', el('div', { class: 'big' }, String(setup.player.maxIntox))),
+      card('손패 한도', el('div', { class: 'hand-slots' },
+        Array.from({ length: Math.max(handMaxFor(meta), 3) }, () => el('i')))),
+      card(`태엽 ${left}/${total}`, total
+        ? pips(total, left, data.assets.clock_spring)
+        : el('div', { class: 'note' }, 'Lv.3부터')),
+      card(`황금가지 조각 ${meta.story.fragments}/6`, pips(6, meta.story.fragments, data.assets.golden_bough)),
+      card('엔케팔린', el('div', { class: 'with-icon' }, icon('enkephalin'), el('span', { class: 'big' }, String(meta.enkephalin)))));
+    const tiles = (list) => el('div', { class: 'tiles' }, list);
+    const cardTile = (id) => {
+      const lv = setup.player.cardMaxLevel[id];
+      return el('div', { class: 'tile' },
+        el('img', { src: data.assets[`card_${id}`], alt: '' }),
+        el('span', { class: `lv${lv >= 4 ? ' max' : ''}` }, lv >= 4 ? 'MAX' : `Lv.${lv}`),
+        el('b', {}, data.cards[id].name));
+    };
+    const sins = Object.keys(data.drinks).filter((id) => data.drinks[id].sin);
+    const sinTile = (id) => {
+      const have = meta.shop.bought.includes(`${id}_1`);
+      return el('div', { class: `tile sin${have ? '' : ' locked'}` },
+        el('img', { src: data.assets[`bottle_${id}`], alt: '' }),
+        el('b', {}, have ? data.drinks[id].name : '???'),
+        have && el('small', {}, data.cards[data.drinks[id].card]?.name ?? ''));
+    };
     return modal('상태', [
-      `레벨 ${meta.level}${meta.level < MAX_LEVEL ? ` (경험치 ${meta.xp}/${xpToNext(meta.level)})` : ' (최대)'}`,
-      `최대 취기 ${setup.player.maxIntox}`,
-      `손패 한도 ${handMaxFor(meta)}장`,
-      `태엽 ${springsLeft(meta, data)}/${springTotal(meta, data)}`,
-      `난이도 ${difficultyOf(meta, data).name} (${difficultyOf(meta, data).label})`,
-      `황금가지 조각 ${meta.story.fragments}/6`,
-      `카드 해금: ${levels.join(' · ')}`,
-    ].map((t) => el('p', {}, t)), [{ label: '돌아간다', value: true }], room());
+      hero,
+      grid,
+      el('h3', { class: 'status-title' }, '카드'),
+      tiles(Object.keys(setup.player.cardMaxLevel).map(cardTile)),
+      el('h3', { class: 'status-title' }, '잔향 (죄악의 술)'),
+      tiles(sins.map(sinTile)),
+    ], [{ label: '돌아간다', value: true }], room());
   }
 
   /** '대결한다'를 고르면 끝난다. */

@@ -289,3 +289,34 @@
 .setting .volume { display: flex; align-items: center; gap: 8px; }
 .setting .volume b { min-width: 3.5em; text-align: right; }
 .setting input[type="range"] { width: min(180px, 36vw); padding: 0; accent-color: var(--gold); }
+
+/* ── 손패: 포커패처럼 겹쳐 부채꼴로 모은다. 올리면 그 카드만 솟는다 ── */
+#hand { justify-content: center; padding: 22px 14px 2px; overflow: visible; }
+#hand .card { margin-left: -46px; transform-origin: 50% 130%; transform: rotate(var(--rot, 0deg)) translateY(var(--drop, 0px)); transition: transform 0.18s ease-out, margin 0.18s; box-shadow: inset 0 0 0 3px #d8cdb2, -3px 2px 8px rgba(0, 0, 0, 0.55); }
+#hand .card:first-child { margin-left: 0; }
+#hand .card:hover, #hand .card:focus-visible { z-index: 6; transform: translateY(-26px) rotate(0deg) scale(1.06); outline: none; }
+#hand .card:hover:not(.locked) { transform: translateY(-26px) rotate(0deg) scale(1.06); }
+.fx-off #hand .card { transition: none; }
+.card-note { font-size: 0.62em; color: #6b1f17; border-top: 1px dashed #8b7d5e; padding-top: 2px; }
+.card.instant::after { display: none; }
+
+/* 카드 확대 확인 창 */
+.card-preview { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; animation: cp-in 0.2s ease-out; }
+.card-preview.out { opacity: 0; transition: opacity 0.16s; }
+.cp-shade { position: absolute; inset: 0; background: rgba(5, 3, 2, 0.78); }
+.card.big { position: relative; flex: none; width: min(300px, 74vw); height: auto; min-height: min(400px, 52vh); font-size: 1rem; gap: 8px; padding: 14px; transform: none !important; margin: 0; filter: drop-shadow(0 0 28px rgba(201, 162, 74, 0.55)); cursor: default; }
+.card.big .card-head b { font-size: 1.35rem; }
+.card.big .card-head i { width: 44px; height: 44px; font-size: 0.85rem; }
+.card.big .card-art { height: min(130px, 18vh); }
+.card.big .card-text { font-size: 1rem; line-height: 1.45; overflow: visible; }
+.card.big .card-note { font-size: 0.86rem; padding-top: 6px; }
+.card.big .card-req { font-size: 0.95rem; }
+.cp-why { position: relative; color: #ff8a7a; font-size: 0.9rem; text-shadow: 0 2px 6px #000; }
+.cp-buttons { position: relative; display: flex; gap: 14px; }
+.cp-buttons .btn { min-width: 110px; font-size: 1rem; padding: 9px 20px; }
+.cp-ok { border-color: var(--gold); color: var(--gold); }
+@keyframes cp-in { from { opacity: 0; } }
+@media (max-width: 700px) {
+  #hand .card { margin-left: -58px; }
+  #hand { padding-top: 16px; }
+}

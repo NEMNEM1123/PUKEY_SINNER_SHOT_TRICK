@@ -128,6 +128,12 @@ export const SOUNDS = {
     noise({ dur: 0.3, freq: 3500, type: 'highpass', gain: 0.16, attack: 0.001 });
     for (let i = 0; i < 7; i++) clink(1800 + Math.random() * 2600, { at: 0.02 + Math.random() * 0.25, dur: 0.14, gain: 0.04 });
   },
+  snap: () => {
+    noise({ dur: 0.09, freq: 4200, type: 'highpass', gain: 0.2, attack: 0.001 });
+    clink(2900, { dur: 0.5, gain: 0.09 });
+    thud(90, { at: 0.05, dur: 0.4, gain: 0.18 });
+    clink(1500, { at: 0.13, dur: 0.4, gain: 0.05 });
+  },
   // 취기
   intoxUp: () => { for (let i = 0; i < 6; i++) bubble(i * 0.07, 260 + i * 70, 0.08); },
   intoxDown: () => { swish(2500, 700, { dur: 0.4, gain: 0.05 }); melody([880, 659], 0.13, { dur: 0.3, gain: 0.05 }); },
